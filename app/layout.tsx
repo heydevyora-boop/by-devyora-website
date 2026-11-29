@@ -13,10 +13,10 @@ export const metadata: Metadata = {
   },
   description:
     "Cast, moulded and fired architectural materials for facades, thresholds and landscapes — made to drawing.",
-  icons: {
-    icon: "/images/logo.png",
-    apple: "/images/logo.png",
-  },
+  // Favicon/apple-touch-icon come from app/icon.png, app/apple-icon.png and
+  // app/favicon.ico (Next.js file-based convention) — not set here, since a
+  // square icon mark is needed for favicons and /images/logo.png is a wide
+  // wordmark banner that browsers/Google can't render as one.
   openGraph: {
     images: ["/images/logo.png"],
   },
