@@ -11,26 +11,34 @@ import {
   withoutSampleSuffix,
   PRODUCT_TYPE_IMAGES,
 } from "@/lib/product-types";
-import { SERVICE_CITIES } from "@/lib/data/service-cities";
+import { SERVICE_CITIES, SERVICE_STATE_LIST, SERVICE_COUNTRIES } from "@/lib/data/service-cities";
 
 type PageProps = { params: Promise<{ slug: string; city: string }> };
 
 export const revalidate = 3600;
 
 /**
- * Resolves `/products/<slug>/<city>` for either a real, published product
- * or one of the type-fallback pages from products/[slug]/page.tsx (same
- * `findProductTypeBySlug` this file already uses, so a product and its
- * per-city pages stay consistent whether or not it's been seeded yet).
- * Returns null if the product/type or the city isn't recognised, which the
- * caller turns into a real 404 — everything else renders, deliberately,
- * even with no real content yet (per request: these pages exist today as
- * name + enquiry form, with text and photos added later via the admin
- * panel once that data is ready).
+ * Resolves `/products/<slug>/<location>` for either a real, published
+ * product or one of the type-fallback pages from products/[slug]/page.tsx
+ * (same `findProductTypeBySlug` this file already uses, so a product and
+ * its per-location pages stay consistent whether or not it's been seeded
+ * yet). `location` is checked against cities first, then states, then
+ * countries (the three lists don't share any slug, but city wins on the
+ * off chance one's ever added) — this one route segment covers all three
+ * levels since Next.js doesn't allow sibling dynamic segments with
+ * different names at the same path position. Returns null if the
+ * product/type or the location isn't recognised, which the caller turns
+ * into a real 404 — everything else renders, deliberately, even with no
+ * real content yet (per request: these pages exist today as name + enquiry
+ * form, with text and photos added later via the admin panel once that
+ * data is ready).
  */
-async function resolve(slug: string, citySlug: string) {
-  const city = SERVICE_CITIES.find((c) => c.slug === citySlug);
-  if (!city) return null;
+async function resolve(slug: string, locationSlug: string) {
+  const location =
+    SERVICE_CITIES.find((c) => c.slug === locationSlug) ??
+    SERVICE_STATE_LIST.find((s) => s.slug === locationSlug) ??
+    SERVICE_COUNTRIES.find((c) => c.slug === locationSlug);
+  if (!location) return null;
 
   const product = await ProductRepository.findBySlug(slug);
   if (product && product.status === "PUBLISHED") {
@@ -42,37 +50,37 @@ async function resolve(slug: string, citySlug: string) {
     const heroImage = primary
       ? { url: primary.url, alt: primary.alt ?? product.name }
       : (typeSlug && PRODUCT_TYPE_IMAGES[typeSlug]) || null;
-    return { entityName: withoutSampleSuffix(product.name), city, heroImage };
+    return { entityName: withoutSampleSuffix(product.name), location, heroImage };
   }
 
   const fallback = findProductTypeBySlug(slug);
   if (!fallback) return null;
   return {
     entityName: fallback.type.name,
-    city,
+    location,
     heroImage: PRODUCT_TYPE_IMAGES[fallback.type.slug] ?? null,
   };
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { slug, city: citySlug } = await params;
-  const resolved = await resolve(slug, citySlug);
+  const { slug, city: locationSlug } = await params;
+  const resolved = await resolve(slug, locationSlug);
   if (!resolved) return {};
 
   return buildMetadata({
-    title: `${resolved.entityName} in ${resolved.city.name}`,
-    description: `Premium ${resolved.entityName} in ${resolved.city.name} by By Devyora. Custom-made to your drawings with lasting quality for residential and commercial projects.`,
-    path: `/products/${slug}/${citySlug}`,
+    title: `${resolved.entityName} in ${resolved.location.name}`,
+    description: `Premium ${resolved.entityName} in ${resolved.location.name} by By Devyora. Custom-made to your drawings with lasting quality for residential and commercial projects.`,
+    path: `/products/${slug}/${locationSlug}`,
     type: "product",
   });
 }
 
 export default async function ProductCityPage({ params }: PageProps) {
-  const { slug, city: citySlug } = await params;
-  const resolved = await resolve(slug, citySlug);
+  const { slug, city: locationSlug } = await params;
+  const resolved = await resolve(slug, locationSlug);
   if (!resolved) notFound();
 
-  const { entityName, city, heroImage } = resolved;
+  const { entityName, location, heroImage } = resolved;
 
   return (
     <main
@@ -84,7 +92,7 @@ export default async function ProductCityPage({ params }: PageProps) {
         items={[
           { name: "Products", path: "/materials" },
           { name: entityName, path: `/products/${slug}` },
-          { name: city.name, path: `/products/${slug}/${citySlug}` },
+          { name: location.name, path: `/products/${slug}/${locationSlug}` },
         ]}
       />
 
@@ -98,7 +106,7 @@ export default async function ProductCityPage({ params }: PageProps) {
           margin: "0 0 12px",
         }}
       >
-        {entityName} in {city.name}
+        {entityName} in {location.name}
       </h1>
       <p
         style={{
@@ -109,10 +117,10 @@ export default async function ProductCityPage({ params }: PageProps) {
           lineHeight: 1.55,
         }}
       >
-        Looking for premium {entityName} in {city.name}? By Devyora crafts
+        Looking for premium {entityName} in {location.name}? By Devyora crafts
         custom architectural elements made precisely to your drawings —
         combining refined detailing with durable performance for homes,
-        commercial spaces and restoration projects across {city.name}.
+        commercial spaces and restoration projects across {location.name}.
       </p>
 
       {heroImage && (
@@ -139,9 +147,9 @@ export default async function ProductCityPage({ params }: PageProps) {
       )}
 
       <RequirementForm
-        eyebrow={`${entityName} in ${city.name}`}
-        description={`Share your drawing, reference image, dimensions or project requirement with By Devyora to discuss ${entityName} in ${city.name}.`}
-        idPrefix={`${slug}-${citySlug}`}
+        eyebrow={`${entityName} in ${location.name}`}
+        description={`Share your drawing, reference image, dimensions or project requirement with By Devyora to discuss ${entityName} in ${location.name}.`}
+        idPrefix={`${slug}-${locationSlug}`}
       />
     </main>
   );

@@ -181,7 +181,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
         />
 
         <CityCoverage
-          label={`${fallback.type.name}, by city`}
+          label={fallback.type.name}
           entityName={fallback.type.name}
           basePath={`/products/${slug}`}
         />
@@ -415,7 +415,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
       />
 
       <CityCoverage
-        label={`${product.name}, by city`}
+        label={withoutSampleSuffix(product.name)}
         entityName={withoutSampleSuffix(product.name)}
         basePath={`/products/${product.slug}`}
       />

@@ -1,6 +1,7 @@
 /**
- * The states and cities By Devyora lists on every material and product page
- * ("…, by city"). One list, edited here, shown everywhere.
+ * The countries, states and cities By Devyora lists on every material and
+ * product page ("…, by country" / "…, by state" / "…, by city"). One list,
+ * edited here, shown everywhere.
  *
  * A city may sit under more than one state where it serves both, as
  * Chandigarh does for Haryana and Punjab — SERVICE_CITIES below dedupes
@@ -41,8 +42,14 @@ export const SERVICE_STATES: ServiceState[] = [
 
 export type ServiceCity = { name: string; slug: string };
 
-function slugifyCityName(name: string): string {
-  return name.toLowerCase().replace(/\s+/g, "-");
+function slugifyName(name: string): string {
+  return name
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "") // strip diacritics, e.g. "Türkiye" → "Turkiye"
+    .toLowerCase()
+    .replace(/'/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
 }
 
 /**
@@ -56,7 +63,7 @@ export const SERVICE_CITIES: ServiceCity[] = (() => {
   const cities: ServiceCity[] = [];
   for (const { cities: stateCities } of SERVICE_STATES) {
     for (const name of stateCities) {
-      const slug = slugifyCityName(name);
+      const slug = slugifyName(name);
       if (seenSlugs.has(slug)) continue;
       seenSlugs.add(slug);
       cities.push({ name, slug });
@@ -64,3 +71,34 @@ export const SERVICE_CITIES: ServiceCity[] = (() => {
   }
   return cities;
 })();
+
+/** Every state above, with a slug for its own "<entity>, by state" landing page. */
+export const SERVICE_STATE_LIST: ServiceCity[] = SERVICE_STATES.map(({ state }) => ({
+  name: state,
+  slug: slugifyName(state),
+}));
+
+/**
+ * Countries By Devyora lists on its "…, by country" sections — sized
+ * economies with realistic export/import demand for made-to-drawing
+ * architectural products, not an exhaustive list of every UN member state.
+ * Deliberately excludes micro-states and small island nations (e.g. Nauru,
+ * Palau, Malta, Liechtenstein) where this kind of freight isn't a realistic
+ * trade flow — see the SEO guidance against large sets of near-identical,
+ * unsubstantiated "service area" pages.
+ */
+const COUNTRY_NAMES = [
+  "Australia", "Austria", "Bangladesh", "Belarus", "Belgium", "Bosnia and Herzegovina", "Bulgaria",
+  "Cambodia", "Canada", "China", "Croatia", "Cyprus", "Czech Republic", "Denmark", "Estonia",
+  "Finland", "France", "Germany", "Greece", "Hong Kong", "Hungary", "India", "Indonesia", "Ireland",
+  "Israel", "Italy", "Japan", "Laos", "Latvia", "Lithuania", "Malaysia", "Mongolia", "Montenegro",
+  "Moldova", "Myanmar", "Nepal", "Netherlands", "New Zealand", "North Macedonia", "Norway",
+  "Papua New Guinea", "Philippines", "Poland", "Portugal", "Romania", "Russia", "Serbia",
+  "Singapore", "Slovakia", "Slovenia", "South Korea", "Spain", "Sri Lanka", "Sweden", "Switzerland",
+  "Taiwan", "Thailand", "Türkiye", "Ukraine", "United Kingdom", "United States", "Vietnam", "Albania",
+];
+
+export const SERVICE_COUNTRIES: ServiceCity[] = COUNTRY_NAMES.map((name) => ({
+  name,
+  slug: slugifyName(name),
+}));

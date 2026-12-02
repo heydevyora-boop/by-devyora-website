@@ -3,29 +3,37 @@ import { prisma } from "@/lib/prisma";
 import { MaterialRepository } from "@/lib/repositories/material.repository";
 import { absoluteUrl } from "@/lib/seo";
 import { ALL_PRODUCT_TYPE_SLUGS } from "@/lib/product-types";
-import { SERVICE_CITIES } from "@/lib/data/service-cities";
+import { SERVICE_CITIES, SERVICE_STATE_LIST, SERVICE_COUNTRIES } from "@/lib/data/service-cities";
 
 const CITY_CHUNK_SIZE = 2000;
 
-type CityPageEntry =
-  | { kind: "material"; materialSlug: string; applicationSlug: string; citySlug: string }
-  | { kind: "product"; productSlug: string; citySlug: string };
+// Country, state and city slugs are all used the same way in these URLs
+// (`${basePath}/<slug>`) and never collide with each other, so the sitemap
+// just needs the flat list of slugs, not which level each one is.
+const LOCATION_SLUGS: string[] = [
+  ...SERVICE_COUNTRIES.map((c) => c.slug),
+  ...SERVICE_STATE_LIST.map((s) => s.slug),
+  ...SERVICE_CITIES.map((c) => c.slug),
+];
+
+type LocationPageEntry =
+  | { kind: "material"; materialSlug: string; applicationSlug: string; locationSlug: string }
+  | { kind: "product"; productSlug: string; locationSlug: string };
 
 export async function generateSitemaps() {
   const [materialApplicationSlugs, publishedProducts] = await Promise.all([
     MaterialRepository.listMaterialApplicationSlugs(),
     prisma.product.findMany({ where: { status: "PUBLISHED" }, select: { slug: true } }),
   ]);
-  const cities = SERVICE_CITIES;
   const productSlugs = new Set([...publishedProducts.map((product) => product.slug), ...ALL_PRODUCT_TYPE_SLUGS]);
-  const totalCityPages = materialApplicationSlugs.length * cities.length + productSlugs.size * cities.length;
-  const cityChunks = Math.max(1, Math.ceil(totalCityPages / CITY_CHUNK_SIZE));
-  return Array.from({ length: 1 + cityChunks }, (_, id) => ({ id }));
+  const totalLocationPages = materialApplicationSlugs.length * LOCATION_SLUGS.length + productSlugs.size * LOCATION_SLUGS.length;
+  const locationChunks = Math.max(1, Math.ceil(totalLocationPages / CITY_CHUNK_SIZE));
+  return Array.from({ length: 1 + locationChunks }, (_, id) => ({ id }));
 }
 
 export default async function sitemap({ id }: { id: number }): Promise<MetadataRoute.Sitemap> {
   if (id === 0) return coreSitemap();
-  return cityChunkSitemap(id - 1);
+  return locationChunkSitemap(id - 1);
 }
 
 async function coreSitemap(): Promise<MetadataRoute.Sitemap> {
@@ -54,41 +62,41 @@ async function coreSitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 }
 
-async function cityChunkSitemap(chunkIndex: number): Promise<MetadataRoute.Sitemap> {
+async function locationChunkSitemap(chunkIndex: number): Promise<MetadataRoute.Sitemap> {
   const [materialApplicationSlugs, publishedProducts] = await Promise.all([
     MaterialRepository.listMaterialApplicationSlugs(),
     prisma.product.findMany({ where: { status: "PUBLISHED" }, select: { slug: true } }),
   ]);
-  const cities = SERVICE_CITIES;
   const productSlugs = [...new Set([...publishedProducts.map((product) => product.slug), ...ALL_PRODUCT_TYPE_SLUGS])];
 
-  // Material × application × city URLs, followed by product × city URLs.
+  // Material × application × location URLs, followed by product × location
+  // URLs ("location" covers country, state and city — see LOCATION_SLUGS).
   // Chunking keeps each generated sitemap comfortably below Google's URL cap.
   const start = chunkIndex * CITY_CHUNK_SIZE;
   const end = start + CITY_CHUNK_SIZE;
-  const entries: CityPageEntry[] = [];
-  const materialCount = materialApplicationSlugs.length * cities.length;
+  const entries: LocationPageEntry[] = [];
+  const materialCount = materialApplicationSlugs.length * LOCATION_SLUGS.length;
 
   if (start < materialCount) {
     for (let index = start; index < Math.min(end, materialCount); index += 1) {
-      const materialApplication = materialApplicationSlugs[Math.floor(index / cities.length)];
-      const city = cities[index % cities.length];
-      if (materialApplication && city) entries.push({ kind: "material", ...materialApplication, citySlug: city.slug });
+      const materialApplication = materialApplicationSlugs[Math.floor(index / LOCATION_SLUGS.length)];
+      const locationSlug = LOCATION_SLUGS[index % LOCATION_SLUGS.length];
+      if (materialApplication && locationSlug) entries.push({ kind: "material", ...materialApplication, locationSlug });
     }
   }
 
   const productStart = Math.max(0, start - materialCount);
   const productEnd = Math.max(0, end - materialCount);
-  for (let index = productStart; index < Math.min(productEnd, productSlugs.length * cities.length); index += 1) {
-    const productSlug = productSlugs[Math.floor(index / cities.length)];
-    const city = cities[index % cities.length];
-    if (productSlug && city) entries.push({ kind: "product", productSlug, citySlug: city.slug });
+  for (let index = productStart; index < Math.min(productEnd, productSlugs.length * LOCATION_SLUGS.length); index += 1) {
+    const productSlug = productSlugs[Math.floor(index / LOCATION_SLUGS.length)];
+    const locationSlug = LOCATION_SLUGS[index % LOCATION_SLUGS.length];
+    if (productSlug && locationSlug) entries.push({ kind: "product", productSlug, locationSlug });
   }
 
   return entries.map((entry) => ({
     url: absoluteUrl(entry.kind === "material"
-      ? `/materials/${entry.materialSlug}/${entry.applicationSlug}/${entry.citySlug}`
-      : `/products/${entry.productSlug}/${entry.citySlug}`),
+      ? `/materials/${entry.materialSlug}/${entry.applicationSlug}/${entry.locationSlug}`
+      : `/products/${entry.productSlug}/${entry.locationSlug}`),
     changeFrequency: "monthly" as const,
     priority: entry.kind === "product" ? 0.55 : 0.5,
   }));
