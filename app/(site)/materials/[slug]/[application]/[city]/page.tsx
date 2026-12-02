@@ -6,7 +6,7 @@ import { theme, pagePadX } from "@/lib/theme";
 import { buildMetadata } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import { RequirementForm } from "@/components/site/requirement-form";
-import { SERVICE_CITIES } from "@/lib/data/service-cities";
+import { SERVICE_CITIES, SERVICE_STATE_LIST, SERVICE_COUNTRIES } from "@/lib/data/service-cities";
 import { MATERIAL_PAGE_CONTENT, SPECIAL_MATERIAL_NAMES, resolveMaterialHeroImage } from "@/lib/material-pages";
 
 type PageProps = {
@@ -16,10 +16,10 @@ type PageProps = {
 export const revalidate = 3600;
 
 /**
- * Resolves `/materials/<material>/<application>/<city>` — the destination
- * for both the Applications chips and the by-city links on the material
- * page (components/site/city-coverage.tsx), neither of which had a page to
- * land on before this route existed.
+ * Resolves `/materials/<material>/<application>/<location>` — the
+ * destination for both the Applications chips and the by-country/by-state/
+ * by-city links on the material page (components/site/city-coverage.tsx),
+ * none of which had a page to land on before this route existed.
  *
  * `applicationSlug` is resolved loosely on purpose: if it doesn't match one
  * of the material's real applications — including the "overview"
@@ -27,7 +27,12 @@ export const revalidate = 3600;
  * since Next.js won't allow a sibling [application] and [city] dynamic
  * segment at the same path level — this still renders, just without an
  * application in the heading, rather than 404ing. Only an unknown material
- * or city 404s.
+ * or location 404s.
+ *
+ * `location` is checked against cities first, then states, then countries
+ * (the three lists don't share any slug) — this one route segment (still
+ * named [city], the original and narrowest level) covers all three levels
+ * for the same sibling-dynamic-segment reason as `applicationSlug` above.
  *
  * `materialSlug` falls back the same way /materials/[slug]/page.tsx does
  * (MATERIAL_PAGE_CONTENT, then SPECIAL_MATERIAL_NAMES for GRC/FRP/
@@ -39,10 +44,13 @@ export const revalidate = 3600;
 async function resolve(
   materialSlug: string,
   applicationSlug: string,
-  citySlug: string
+  locationSlug: string
 ) {
-  const city = SERVICE_CITIES.find((c) => c.slug === citySlug);
-  if (!city) return null;
+  const location =
+    SERVICE_CITIES.find((c) => c.slug === locationSlug) ??
+    SERVICE_STATE_LIST.find((s) => s.slug === locationSlug) ??
+    SERVICE_COUNTRIES.find((c) => c.slug === locationSlug);
+  if (!location) return null;
 
   const material = await MaterialRepository.findBySlug(materialSlug);
   const fallbackName = MATERIAL_PAGE_CONTENT[materialSlug]?.name ?? SPECIAL_MATERIAL_NAMES[materialSlug];
@@ -56,31 +64,31 @@ async function resolve(
   // never a different or newly invented one, per request.
   const heroImage = resolveMaterialHeroImage(materialSlug, materialName, material?.heroImage ?? null);
 
-  return { materialName, application, entityName, city, heroImage };
+  return { materialName, application, entityName, location, heroImage };
 }
 
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
-  const { slug, application, city: citySlug } = await params;
-  const resolved = await resolve(slug, application, citySlug);
+  const { slug, application, city: locationSlug } = await params;
+  const resolved = await resolve(slug, application, locationSlug);
   if (!resolved) return {};
 
   return buildMetadata({
-    title: `${resolved.entityName} in ${resolved.city.name}`,
-    description: `Premium ${resolved.entityName} in ${resolved.city.name} by By Devyora. Custom-made to your drawings with lasting quality for residential and commercial projects.`,
-    path: `/materials/${slug}/${application}/${citySlug}`,
+    title: `${resolved.entityName} in ${resolved.location.name}`,
+    description: `Premium ${resolved.entityName} in ${resolved.location.name} by By Devyora. Custom-made to your drawings with lasting quality for residential and commercial projects.`,
+    path: `/materials/${slug}/${application}/${locationSlug}`,
   });
 }
 
 export default async function MaterialApplicationCityPage({
   params,
 }: PageProps) {
-  const { slug, application, city: citySlug } = await params;
-  const resolved = await resolve(slug, application, citySlug);
+  const { slug, application, city: locationSlug } = await params;
+  const resolved = await resolve(slug, application, locationSlug);
   if (!resolved) notFound();
 
-  const { materialName, entityName, city, heroImage } = resolved;
+  const { materialName, entityName, location, heroImage } = resolved;
 
   return (
     <main
@@ -92,7 +100,7 @@ export default async function MaterialApplicationCityPage({
         items={[
           { name: "Products", path: "/materials" },
           { name: materialName, path: `/materials/${slug}` },
-          { name: city.name, path: `/materials/${slug}/${application}/${citySlug}` },
+          { name: location.name, path: `/materials/${slug}/${application}/${locationSlug}` },
         ]}
       />
 
@@ -106,7 +114,7 @@ export default async function MaterialApplicationCityPage({
           margin: "0 0 12px",
         }}
       >
-        {entityName} in {city.name}
+        {entityName} in {location.name}
       </h1>
       <p
         style={{
@@ -117,10 +125,10 @@ export default async function MaterialApplicationCityPage({
           lineHeight: 1.55,
         }}
       >
-        Looking for premium {entityName} in {city.name}? By Devyora crafts
+        Looking for premium {entityName} in {location.name}? By Devyora crafts
         custom architectural elements made precisely to your drawings —
         combining refined detailing with durable performance for homes,
-        commercial spaces and restoration projects across {city.name}.
+        commercial spaces and restoration projects across {location.name}.
       </p>
 
       {heroImage && (
@@ -147,9 +155,9 @@ export default async function MaterialApplicationCityPage({
       )}
 
       <RequirementForm
-        eyebrow={`${entityName} in ${city.name}`}
-        description={`Share your drawing, reference image, dimensions or project requirement with By Devyora to discuss ${entityName} in ${city.name}.`}
-        idPrefix={`${slug}-${application}-${citySlug}`}
+        eyebrow={`${entityName} in ${location.name}`}
+        description={`Share your drawing, reference image, dimensions or project requirement with By Devyora to discuss ${entityName} in ${location.name}.`}
+        idPrefix={`${slug}-${application}-${locationSlug}`}
       />
     </main>
   );

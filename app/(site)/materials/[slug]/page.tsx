@@ -947,8 +947,8 @@ export default async function MaterialDetailPage({ params }: PageProps) {
       <CityCoverage
         label={
           material.applications[0]
-            ? `${material.name} ${material.applications[0].label}, by city`
-            : `${material.name}, by city`
+            ? `${material.name} ${material.applications[0].label}`
+            : material.name
         }
         entityName={
           material.applications[0]
