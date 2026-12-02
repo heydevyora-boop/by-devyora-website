@@ -240,7 +240,7 @@ export function MobileNav({
                     marginBottom: 14,
                   }}
                 >
-                  {selectedProduct.name} — Types
+                  {selectedProduct.name} — Range of Products
                 </div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 10, paddingBottom: 14 }}>
                   {selectedProduct.types && selectedProduct.types.length > 0 ? (
@@ -262,7 +262,7 @@ export function MobileNav({
                       </TransitionLink>
                     ))
                   ) : (
-                    <span style={{ fontSize: 12, color: "#A6A29B" }}>Types coming soon.</span>
+                    <span style={{ fontSize: 12, color: "#A6A29B" }}>Range of products coming soon.</span>
                   )}
                 </div>
               </div>

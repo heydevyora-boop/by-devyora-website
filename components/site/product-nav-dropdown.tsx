@@ -216,7 +216,7 @@ export function ProductNavDropdown({ products }: { products: ProductItem[] }) {
                   marginBottom: 16,
                 }}
               >
-                {selectedProduct.name} — Types
+                {selectedProduct.name} — Range of Products
               </div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
                 {selectedProduct.types && selectedProduct.types.length > 0 ? (
@@ -238,7 +238,7 @@ export function ProductNavDropdown({ products }: { products: ProductItem[] }) {
                     </TransitionLink>
                   ))
                 ) : (
-                  <span style={{ fontSize: 12, color: "#A6A29B" }}>Types coming soon.</span>
+                  <span style={{ fontSize: 12, color: "#A6A29B" }}>Range of products coming soon.</span>
                 )}
               </div>
             </div>

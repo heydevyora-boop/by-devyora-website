@@ -26,6 +26,10 @@ export const PRODUCT_TYPES: Record<string, ProductType[]> = {
     { name: "GRC Capitals", slug: "grc-capitals" },
     { name: "GRC Brackets", slug: "grc-brackets" },
     { name: "GRC Jali", slug: "grc-jali" },
+    { name: "GRC Cornices", slug: "grc-cornices" },
+    { name: "GRC Window", slug: "grc-window" },
+    { name: "GRC Jharokha", slug: "grc-jharokha" },
+    { name: "GRC Borders", slug: "grc-borders" },
   ],
   frp: [
     { name: "FRP Pillars", slug: "frp-pillars" },
@@ -35,6 +39,10 @@ export const PRODUCT_TYPES: Record<string, ProductType[]> = {
     { name: "FRP Decorative Screens", slug: "frp-decorative-screens" },
     { name: "FRP Props", slug: "frp-props" },
     { name: "FRP Planters", slug: "frp-planters" },
+    { name: "FRP Cornices", slug: "frp-cornices" },
+    { name: "FRP Window", slug: "frp-window" },
+    { name: "FRP Jharokha", slug: "frp-jharokha" },
+    { name: "FRP Borders", slug: "frp-borders" },
   ],
   wpc: [
     { name: "WPC Pergolas", slug: "wpc-pergolas" },
