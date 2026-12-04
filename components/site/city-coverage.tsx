@@ -7,10 +7,39 @@ import { SERVICE_COUNTRIES, SERVICE_STATE_LIST, SERVICE_CITIES, type ServiceCity
 
 type Level = "country" | "state" | "city";
 
-const LEVELS: { level: Level; label: string; entries: ServiceCity[] }[] = [
-  { level: "country", label: "By Country", entries: SERVICE_COUNTRIES },
-  { level: "state", label: "By State", entries: SERVICE_STATE_LIST },
-  { level: "city", label: "By City", entries: SERVICE_CITIES },
+function GlobeIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" />
+      <ellipse cx="12" cy="12" rx="4" ry="9" />
+      <path d="M3 12h18" />
+    </svg>
+  );
+}
+
+function PinIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+      <path d="M12 21s-7-6.4-7-11.5A7 7 0 0 1 19 9.5C19 14.6 12 21 12 21z" />
+      <circle cx="12" cy="9.5" r="2.4" />
+    </svg>
+  );
+}
+
+function BuildingIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+      <rect x="5" y="3" width="14" height="18" />
+      <path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2" />
+      <path d="M10 21v-4h4v4" />
+    </svg>
+  );
+}
+
+const LEVELS: { level: Level; label: string; entries: ServiceCity[]; Icon: () => React.JSX.Element }[] = [
+  { level: "country", label: "By Country", entries: SERVICE_COUNTRIES, Icon: GlobeIcon },
+  { level: "state", label: "By State", entries: SERVICE_STATE_LIST, Icon: PinIcon },
+  { level: "city", label: "By City", entries: SERVICE_CITIES, Icon: BuildingIcon },
 ];
 
 // How many entries show before "Show more locations" — plenty for a few
@@ -97,6 +126,9 @@ export function CityCoverage({
               style={{
                 appearance: "none",
                 cursor: "pointer",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 8,
                 padding: "11px 24px",
                 fontSize: 11,
                 letterSpacing: "0.18em",
@@ -107,6 +139,7 @@ export function CityCoverage({
                 transition: "border-color 160ms ease, background-color 160ms ease, color 160ms ease",
               }}
             >
+              <l.Icon />
               {l.label}
             </button>
           );
