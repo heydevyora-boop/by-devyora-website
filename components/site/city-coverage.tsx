@@ -118,6 +118,7 @@ export function CityCoverage({
           display: "grid",
           gridTemplateColumns: "repeat(auto-fill, minmax(170px, 1fr))",
           columnGap: "clamp(16px, 3vw, 32px)",
+          rowGap: 8,
         }}
       >
         {visibleEntries.map((entry) => (
