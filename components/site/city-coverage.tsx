@@ -1,14 +1,30 @@
+"use client";
+
+import { useState } from "react";
 import { theme } from "@/lib/theme";
 import { TransitionLink } from "./transition-link";
 import { SERVICE_COUNTRIES, SERVICE_STATE_LIST, SERVICE_CITIES, type ServiceCity } from "@/lib/data/service-cities";
 
+type Level = "country" | "state" | "city";
+
+const LEVELS: { level: Level; label: string; entries: ServiceCity[] }[] = [
+  { level: "country", label: "By Country", entries: SERVICE_COUNTRIES },
+  { level: "state", label: "By State", entries: SERVICE_STATE_LIST },
+  { level: "city", label: "By City", entries: SERVICE_CITIES },
+];
+
+// How many entries show before "Show more locations" — plenty for a few
+// rows of the grid below without the longest list (countries, state) making
+// the page feel endless by default.
+const INITIAL_VISIBLE = 24;
+
 /**
- * "<Material or product>, by country" / "…, by state" / "…, by city" —
- * three stacked sections, each one flat, flowing, linked list (no grouping
- * — a flat list reads faster and keeps every entry equally prominent
- * instead of splitting attention across state/country labels). Country is
- * shown first (broadest), then state, then city (narrowest) — matching the
- * page's own hero (country → state → city).
+ * "<Material or product>, by country / by state / by city" — one switcher,
+ * not three always-open sections: pick a level with the tabs, see that
+ * level's full, flat, linked list of entries in a grid (no further grouping
+ * — a flat list reads faster than splitting attention across state/country
+ * labels), each one linking to its own page, with a "show more" toggle once
+ * a list runs long.
  *
  * Each entry links to `${basePath}/<slug>` — e.g. a material page passes
  * `/materials/grc/facades` so "Bhopal" becomes
@@ -16,81 +32,139 @@ import { SERVICE_COUNTRIES, SERVICE_STATE_LIST, SERVICE_CITIES, type ServiceCity
  * `/materials/grc/facades/madhya-pradesh`, and "India" becomes
  * `/materials/grc/facades/india` — all three resolved by the same [city]
  * route segment (see its own resolve()), since Next.js doesn't allow
- * sibling dynamic segments with different names at the same path level.
- * A product/type page passes `/products/<slug>` the same way.
+ * sibling dynamic segments with different names at the same path level. A
+ * product/type page passes `/products/<slug>` the same way.
  *
  * `entityName` (e.g. "GRC Jali", "GRC Facades") is the plain name those
  * pages are about, without a ", by <level>" suffix — used for the curtain
- * transition's title ("GRC Jali in Bhopal") and that page's own heading,
- * so what the animation announces matches what the destination says.
+ * transition's title ("GRC Jali in Bhopal") and that page's own heading, so
+ * what the animation announces matches what the destination says.
  */
 export function CityCoverage({
   label,
   entityName,
   basePath,
 }: {
-  /** The entity's own label, e.g. "GRC Jali" — each section appends its own ", by <level>". */
   label: string;
   entityName: string;
   basePath: string;
 }) {
-  return (
-    <>
-      <CoverageSection label={`${label}, by country`} entityName={entityName} basePath={basePath} entries={SERVICE_COUNTRIES} />
-      <CoverageSection label={`${label}, by state`} entityName={entityName} basePath={basePath} entries={SERVICE_STATE_LIST} />
-      <CoverageSection label={`${label}, by city`} entityName={entityName} basePath={basePath} entries={SERVICE_CITIES} />
-    </>
-  );
-}
+  const [level, setLevel] = useState<Level>("country");
+  const [expanded, setExpanded] = useState(false);
 
-function CoverageSection({
-  label,
-  entityName,
-  basePath,
-  entries,
-}: {
-  label: string;
-  entityName: string;
-  basePath: string;
-  entries: ServiceCity[];
-}) {
+  const active = LEVELS.find((l) => l.level === level)!;
+  const visibleEntries = expanded ? active.entries : active.entries.slice(0, INITIAL_VISIBLE);
+  const hasMore = active.entries.length > INITIAL_VISIBLE;
+
+  function selectLevel(next: Level) {
+    if (next === level) return;
+    setLevel(next);
+    setExpanded(false);
+  }
+
   return (
     <section style={{ padding: "clamp(40px, 6vw, 72px) 0 0" }}>
-      <div
-        style={{
-          fontSize: 10,
-          letterSpacing: "0.3em",
-          textTransform: "uppercase",
-          color: theme.color.accent,
-          paddingBottom: 18,
-          borderBottom: `1px solid ${theme.color.ink}`,
-          marginBottom: 26,
-        }}
-      >
-        {label}
+      <div style={{ display: "flex", alignItems: "center", gap: "clamp(16px, 3vw, 32px)", marginBottom: 32 }}>
+        <span aria-hidden="true" style={{ flex: 1, height: 1, background: theme.color.border }} />
+        <div
+          style={{
+            fontSize: 10,
+            letterSpacing: "0.3em",
+            textTransform: "uppercase",
+            color: theme.color.accent,
+            whiteSpace: "nowrap",
+          }}
+        >
+          {label}, {active.label.toLowerCase()}
+        </div>
+        <span aria-hidden="true" style={{ flex: 1, height: 1, background: theme.color.border }} />
       </div>
 
-      <div style={{ display: "flex", flexWrap: "wrap", rowGap: 10 }}>
-        {entries.map((entry, index) => (
-          <span key={entry.slug} style={{ display: "inline-flex", alignItems: "baseline" }}>
-            <TransitionLink
-              href={`${basePath}/${entry.slug}`}
-              title={`${entityName} in ${entry.name}`}
-              style={{ fontSize: 13, color: theme.color.accent }}
+      <div
+        role="tablist"
+        aria-label={`${label} coverage level`}
+        style={{ display: "flex", justifyContent: "center", gap: 10, flexWrap: "wrap", marginBottom: "clamp(28px, 4vw, 44px)" }}
+      >
+        {LEVELS.map((l) => {
+          const isActive = l.level === level;
+          return (
+            <button
+              key={l.level}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => selectLevel(l.level)}
+              style={{
+                appearance: "none",
+                cursor: "pointer",
+                padding: "11px 24px",
+                fontSize: 11,
+                letterSpacing: "0.18em",
+                textTransform: "uppercase",
+                border: `1px solid ${isActive ? theme.color.ink : theme.color.border}`,
+                background: isActive ? theme.color.ink : "transparent",
+                color: isActive ? theme.color.onDark : theme.color.muted,
+                transition: "border-color 160ms ease, background-color 160ms ease, color 160ms ease",
+              }}
             >
-              {entry.name}
-            </TransitionLink>
-            {index < entries.length - 1 && (
-              <span
-                aria-hidden="true"
-                style={{ color: theme.color.border, margin: "0 12px", fontSize: 12 }}
-              >
-                ·
-              </span>
-            )}
-          </span>
+              {l.label}
+            </button>
+          );
+        })}
+      </div>
+
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fill, minmax(170px, 1fr))",
+          columnGap: "clamp(16px, 3vw, 32px)",
+        }}
+      >
+        {visibleEntries.map((entry) => (
+          <TransitionLink
+            key={entry.slug}
+            href={`${basePath}/${entry.slug}`}
+            title={`${entityName} in ${entry.name}`}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 8,
+              padding: "10px 0",
+              fontSize: 13,
+              color: theme.color.ink,
+              borderBottom: `1px solid ${theme.color.border}`,
+            }}
+          >
+            <span>{entry.name}</span>
+            <span aria-hidden="true" style={{ color: theme.color.accent, fontSize: 14 }}>
+              ›
+            </span>
+          </TransitionLink>
         ))}
       </div>
+
+      {hasMore && (
+        <div style={{ textAlign: "center", marginTop: "clamp(24px, 4vw, 36px)" }}>
+          <button
+            type="button"
+            onClick={() => setExpanded((value) => !value)}
+            style={{
+              appearance: "none",
+              background: "none",
+              border: 0,
+              cursor: "pointer",
+              padding: 0,
+              fontSize: 10,
+              letterSpacing: "0.22em",
+              textTransform: "uppercase",
+              color: theme.color.muted,
+            }}
+          >
+            {expanded ? "Show fewer locations ∧" : "Show more locations ∨"}
+          </button>
+        </div>
+      )}
     </section>
   );
 }
