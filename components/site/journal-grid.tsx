@@ -85,7 +85,16 @@ export function JournalGrid({ categories, products }: { categories: JournalCateg
         }}
       >
         {visible.map((product) => (
-          <article key={product.slug} style={{ display: "flex", flexDirection: "column", background: "#FFFFFF", border: `1px solid ${theme.color.border}` }}>
+          <article
+            key={product.slug}
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              background: "#FFFFFF",
+              border: `1px solid ${theme.color.border}`,
+              boxShadow: "0 10px 26px rgba(20,17,12,0.05)",
+            }}
+          >
             <TransitionLink href={product.href} title={product.name} style={{ color: theme.color.ink, textDecoration: "none" }}>
               <div style={{ position: "relative", aspectRatio: "4/3", overflow: "hidden", background: theme.color.mutedBg }}>
                 {product.image ? (
