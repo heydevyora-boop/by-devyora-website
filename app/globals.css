@@ -160,6 +160,11 @@ a {
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   cursor: grab;
+  /* Hands horizontal gestures to product-rail.tsx's own pointer handling
+     (so a touch drag is tracked the same way a mouse drag is, fixing a
+     swipe sometimes firing the card's click instead of scrolling) while
+     still letting the browser handle vertical page-scroll natively. */
+  touch-action: pan-y;
   -webkit-mask-image: linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%);
   mask-image: linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%);
 }
