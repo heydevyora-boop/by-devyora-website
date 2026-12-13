@@ -526,7 +526,7 @@ export default async function MaterialDetailPage({ params }: PageProps) {
           }}
         >
           {seo?.description ??
-            `Premium ${material.name} by By Devyora — custom architectural elements made precisely to your drawings. Designed for durability, refined detailing and seamless installation across residential, commercial and restoration projects.`}
+            `Premium ${material.name} By Devyora — custom architectural elements made precisely to your drawings. Designed for durability, refined detailing and seamless installation across residential, commercial and restoration projects.`}
         </p>
       </section>
 

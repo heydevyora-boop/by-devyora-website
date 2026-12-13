@@ -77,7 +77,7 @@ export const PRODUCT_TYPE_CONTENT: Record<string, ProductTypeContent> = {
   },
   "basin-uhpc": {
     body: [
-      "UHPC basins offer high strength, refined finish and design flexibility. Manufactured by By Devyora in custom shapes for premium bathrooms and hospitality projects. Supplied across India.",
+      "UHPC basins offer high strength, refined finish and design flexibility. Manufactured By Devyora in custom shapes for premium bathrooms and hospitality projects. Supplied across India.",
     ],
     faqs: [
       { q: "What is special about UHPC basins?", a: "High strength, refined finish and design flexibility." },
@@ -88,7 +88,7 @@ export const PRODUCT_TYPE_CONTENT: Record<string, ProductTypeContent> = {
   },
   "brass-antiques": {
     body: [
-      "Handcrafted decorative brass elements and antique-style pieces by By Devyora. Custom designs available. Supplied pan-India.",
+      "Handcrafted decorative brass elements and antique-style pieces By Devyora. Custom designs available. Supplied pan-India.",
     ],
     faqs: [
       { q: "What brass products?", a: "Handcrafted decorative brass elements and antique-style pieces." },
@@ -112,7 +112,7 @@ export const PRODUCT_TYPE_CONTENT: Record<string, ProductTypeContent> = {
   },
   "customizable-terrazzo": {
     body: [
-      "Fully customisable terrazzo — binder, chips, colours and format as required. Covered across on-site and tile terrazzo pages. Manufactured/executed by By Devyora pan-India.",
+      "Fully customisable terrazzo — binder, chips, colours and format as required. Covered across on-site and tile terrazzo pages. Manufactured/executed By Devyora pan-India.",
     ],
     faqs: [
       { q: "Full customisation?", a: "Yes. Binder, chips, colours, format." },
@@ -147,7 +147,7 @@ export const PRODUCT_TYPE_CONTENT: Record<string, ProductTypeContent> = {
   },
   "flooring-designer-tiles": {
     body: [
-      "Designer tiles for flooring applications. Custom designs available. Manufactured/supplied by By Devyora pan-India.",
+      "Designer tiles for flooring applications. Custom designs available. Manufactured/supplied By Devyora pan-India.",
     ],
     faqs: [
       { q: "Custom designs?", a: "Yes." },
@@ -158,7 +158,7 @@ export const PRODUCT_TYPE_CONTENT: Record<string, ProductTypeContent> = {
   },
   "frp-borders": {
     body: [
-      "FRP borders are horizontal decorative bands for facades and moulding systems. Lightweight alternative to GRC or plaster bands — particularly suitable for high-rise. Manufactured and supplied by By Devyora pan-India as part of FRP cornice packages.",
+      "FRP borders are horizontal decorative bands for facades and moulding systems. Lightweight alternative to GRC or plaster bands — particularly suitable for high-rise. Manufactured and supplied By Devyora pan-India as part of FRP cornice packages.",
     ],
     faqs: [
       { q: "Suitable for high-rise?", a: "Yes. Low weight makes them ideal." },
@@ -169,7 +169,7 @@ export const PRODUCT_TYPE_CONTENT: Record<string, ProductTypeContent> = {
   },
   "frp-brackets": {
     body: [
-      "FRP brackets are lightweight decorative projecting elements manufactured by By Devyora for elevations and interior feature work. They offer low weight, corrosion resistance and design flexibility. Supplied pan-India for retail and commercial orders. Detailed content can sit with related FRP structural decoration pages.",
+      "FRP brackets are lightweight decorative projecting elements manufactured By Devyora for elevations and interior feature work. They offer low weight, corrosion resistance and design flexibility. Supplied pan-India for retail and commercial orders. Detailed content can sit with related FRP structural decoration pages.",
     ],
     faqs: [
       { q: "Are FRP brackets structural?", a: "No. Primarily decorative unless engineered otherwise." },
@@ -180,7 +180,7 @@ export const PRODUCT_TYPE_CONTENT: Record<string, ProductTypeContent> = {
   },
   "frp-capitals": {
     body: [
-      "FRP capitals are manufactured by By Devyora as lightweight decorative tops for columns. They are typically supplied with FRP pillars or ordered separately for existing columns. Content is primarily covered on the FRP Pillars page. Available in classical and modern styles for both retail and commercial projects across India.",
+      "FRP capitals are manufactured By Devyora as lightweight decorative tops for columns. They are typically supplied with FRP pillars or ordered separately for existing columns. Content is primarily covered on the FRP Pillars page. Available in classical and modern styles for both retail and commercial projects across India.",
     ],
     faqs: [
       { q: "Are FRP capitals lighter than GRC?", a: "Yes. Much lighter and easier to install." },
@@ -204,7 +204,7 @@ export const PRODUCT_TYPE_CONTENT: Record<string, ProductTypeContent> = {
   },
   "frp-decorative-screens": {
     body: [
-      "FRP decorative screens are manufactured by By Devyora for modern architectural projects. They are lightweight, durable and design-flexible — suitable for full or partial facade treatment. Content is closely related to FRP Jali. Supplied pan-India for retail and commercial projects.",
+      "FRP decorative screens are manufactured By Devyora for modern architectural projects. They are lightweight, durable and design-flexible — suitable for full or partial facade treatment. Content is closely related to FRP Jali. Supplied pan-India for retail and commercial projects.",
     ],
     faqs: [
       { q: "Can they be used as full facade cladding?", a: "Yes. Common on modern projects due to low weight and flexibility." },
@@ -282,7 +282,7 @@ export const PRODUCT_TYPE_CONTENT: Record<string, ProductTypeContent> = {
   },
   "frp-window": {
     body: [
-      "FRP window surrounds and decorative window elements are manufactured by By Devyora for exterior and interior use. Lighter than GRC equivalents, they are easier to handle on upper floors and large openings. Supplied pan-India as part of facade packages or standalone.",
+      "FRP window surrounds and decorative window elements are manufactured By Devyora for exterior and interior use. Lighter than GRC equivalents, they are easier to handle on upper floors and large openings. Supplied pan-India as part of facade packages or standalone.",
     ],
     faqs: [
       { q: "Do you make FRP window surrounds?", a: "Yes. For exterior and interior applications." },
@@ -374,7 +374,7 @@ export const PRODUCT_TYPE_CONTENT: Record<string, ProductTypeContent> = {
   },
   "grc-window": {
     body: [
-      "GRC window surrounds and decorative window elements are manufactured by By Devyora as part of complete facade packages along with cornices and bands. Content for this product lives on the GRC Cornices & Mouldings page. We supply and install GRC window elements for residential and commercial projects across India in both retail and bulk quantities. Share opening sizes and design reference for inclusion in your facade quotation.",
+      "GRC window surrounds and decorative window elements are manufactured By Devyora as part of complete facade packages along with cornices and bands. Content for this product lives on the GRC Cornices & Mouldings page. We supply and install GRC window elements for residential and commercial projects across India in both retail and bulk quantities. Share opening sizes and design reference for inclusion in your facade quotation.",
     ],
     faqs: [
       { q: "Do you make complete GRC window surrounds?", a: "Yes. Often supplied with cornices and bands as a package." },
@@ -385,7 +385,7 @@ export const PRODUCT_TYPE_CONTENT: Record<string, ProductTypeContent> = {
   },
   "grg-pop-brackets": {
     body: [
-      "GRG POP brackets for interior decorative work. Lightweight and ideal for ceilings and feature interiors. Manufactured and supplied by By Devyora.",
+      "GRG POP brackets for interior decorative work. Lightweight and ideal for ceilings and feature interiors. Manufactured and supplied By Devyora.",
     ],
     faqs: [
       { q: "Suitable for ceilings?", a: "Yes. Lightweight for interior decorative work." },
@@ -396,7 +396,7 @@ export const PRODUCT_TYPE_CONTENT: Record<string, ProductTypeContent> = {
   },
   "grg-pop-capitals": {
     body: [
-      "GRG POP capitals for interior columns and decorative interiors. Lightweight and fine-finished. Manufactured by By Devyora and supplied pan-India.",
+      "GRG POP capitals for interior columns and decorative interiors. Lightweight and fine-finished. Manufactured By Devyora and supplied pan-India.",
     ],
     faqs: [
       { q: "Indoor use?", a: "Yes. Primarily interiors." },
@@ -433,7 +433,7 @@ export const PRODUCT_TYPE_CONTENT: Record<string, ProductTypeContent> = {
   },
   "grg-pop-plus": {
     body: [
-      "GRG POP Plus is an enhanced Glass Reinforced Gypsum formulation manufactured by By Devyora for finer detailing and smoother finish on ceilings, walls and mouldings. Primarily for interior use. Supplied pan-India for retail and commercial interior projects.",
+      "GRG POP Plus is an enhanced Glass Reinforced Gypsum formulation manufactured By Devyora for finer detailing and smoother finish on ceilings, walls and mouldings. Primarily for interior use. Supplied pan-India for retail and commercial interior projects.",
     ],
     faqs: [
       { q: "What is GRG POP Plus?", a: "Enhanced GRG for finer detailing and smoother finish." },
@@ -444,7 +444,7 @@ export const PRODUCT_TYPE_CONTENT: Record<string, ProductTypeContent> = {
   },
   "grg-pop-wall-panels": {
     body: [
-      "GRG POP wall panels for interior feature walls and decorative panelling. Manufactured by By Devyora. Lightweight with fine finish. Supplied pan-India.",
+      "GRG POP wall panels for interior feature walls and decorative panelling. Manufactured By Devyora. Lightweight with fine finish. Supplied pan-India.",
     ],
     faqs: [
       { q: "Use?", a: "Interior feature walls and decorative panelling." },
@@ -455,7 +455,7 @@ export const PRODUCT_TYPE_CONTENT: Record<string, ProductTypeContent> = {
   },
   "hand-painted-wall-art": {
     body: [
-      "Hand-painted wall art by By Devyora. Fully custom artwork for feature walls. Supplied pan-India.",
+      "Hand-painted wall art By Devyora. Fully custom artwork for feature walls. Supplied pan-India.",
     ],
     faqs: [
       { q: "Fully custom?", a: "Yes. Hand-painted to design or reference." },
@@ -479,7 +479,7 @@ export const PRODUCT_TYPE_CONTENT: Record<string, ProductTypeContent> = {
   },
   "handmade-ceramic-murals": {
     body: [
-      "Handmade ceramic murals crafted by By Devyora for feature walls. Fully custom. Supplied pan-India.",
+      "Handmade ceramic murals crafted By Devyora for feature walls. Fully custom. Supplied pan-India.",
     ],
     faqs: [
       { q: "Fully custom?", a: "Yes." },
@@ -516,7 +516,7 @@ export const PRODUCT_TYPE_CONTENT: Record<string, ProductTypeContent> = {
   },
   "handmade-terracotta-murals": {
     body: [
-      "Handmade terracotta murals crafted by By Devyora for feature walls and heritage-inspired interiors/exteriors. Fully custom designs. Supplied pan-India.",
+      "Handmade terracotta murals crafted By Devyora for feature walls and heritage-inspired interiors/exteriors. Fully custom designs. Supplied pan-India.",
     ],
     faqs: [
       { q: "Fully custom?", a: "Yes. Handcrafted to design or reference." },
@@ -540,7 +540,7 @@ export const PRODUCT_TYPE_CONTENT: Record<string, ProductTypeContent> = {
   },
   "marble-capitals": {
     body: [
-      "Marble capitals manufactured by By Devyora for premium columns. Custom sizes to column dimensions. Supplied pan-India for selective retail and commercial projects.",
+      "Marble capitals manufactured By Devyora for premium columns. Custom sizes to column dimensions. Supplied pan-India for selective retail and commercial projects.",
     ],
     faqs: [
       { q: "Custom sizes?", a: "Yes. Made to column dimensions." },
@@ -551,7 +551,7 @@ export const PRODUCT_TYPE_CONTENT: Record<string, ProductTypeContent> = {
   },
   "marble-cornices": {
     body: [
-      "Marble cornices for premium interior and protected exterior applications. Manufactured by By Devyora. Custom profiles available.",
+      "Marble cornices for premium interior and protected exterior applications. Manufactured By Devyora. Custom profiles available.",
     ],
     faqs: [
       { q: "Interior and exterior?", a: "Primarily premium interior and protected exterior." },
@@ -601,7 +601,7 @@ export const PRODUCT_TYPE_CONTENT: Record<string, ProductTypeContent> = {
   },
   "marble-planters": {
     body: [
-      "Marble planters for premium indoor and selective outdoor applications. Heavy when filled — plan floor load. Manufactured by By Devyora.",
+      "Marble planters for premium indoor and selective outdoor applications. Heavy when filled — plan floor load. Manufactured By Devyora.",
     ],
     faqs: [
       { q: "Heavy when filled?", a: "Yes. Plan floor load capacity." },
@@ -675,7 +675,7 @@ export const PRODUCT_TYPE_CONTENT: Record<string, ProductTypeContent> = {
   },
   "planter-marble": {
     body: [
-      "Marble planters for premium indoor and selective outdoor applications. Heavy when filled — plan floor load. Manufactured by By Devyora.",
+      "Marble planters for premium indoor and selective outdoor applications. Heavy when filled — plan floor load. Manufactured By Devyora.",
     ],
     faqs: [
       { q: "Heavy when filled?", a: "Yes. Plan floor load capacity." },
@@ -699,7 +699,7 @@ export const PRODUCT_TYPE_CONTENT: Record<string, ProductTypeContent> = {
   },
   "stone-wall-art": {
     body: [
-      "Stone wall art covers a broader range of natural stones beyond marble. Content is related to the Marble Wall Art page. Manufactured by By Devyora with installation guidance.",
+      "Stone wall art covers a broader range of natural stones beyond marble. Content is related to the Marble Wall Art page. Manufactured By Devyora with installation guidance.",
     ],
     faqs: [
       { q: "Different from marble wall art?", a: "Broader range of natural stones." },
@@ -814,7 +814,7 @@ export const PRODUCT_TYPE_CONTENT: Record<string, ProductTypeContent> = {
   },
   "uhpc-brackets": {
     body: [
-      "UHPC brackets for premium elevations where high strength and refined finish are needed. Manufactured and supplied by By Devyora.",
+      "UHPC brackets for premium elevations where high strength and refined finish are needed. Manufactured and supplied By Devyora.",
     ],
     faqs: [
       { q: "Suitable for premium elevations?", a: "Yes." },
@@ -825,7 +825,7 @@ export const PRODUCT_TYPE_CONTENT: Record<string, ProductTypeContent> = {
   },
   "uhpc-capitals": {
     body: [
-      "UHPC capitals offer finer detailing and superior surface quality compared to standard GRC. Manufactured by By Devyora for premium projects. Available pan-India.",
+      "UHPC capitals offer finer detailing and superior surface quality compared to standard GRC. Manufactured By Devyora for premium projects. Available pan-India.",
     ],
     faqs: [
       { q: "More refined than GRC?", a: "Yes. Finer detailing and superior surface quality." },
@@ -836,7 +836,7 @@ export const PRODUCT_TYPE_CONTENT: Record<string, ProductTypeContent> = {
   },
   "uhpc-pillars": {
     body: [
-      "UHPC pillars are manufactured by By Devyora for projects requiring higher strength and refined finish. Listed as a category-page product. Available in custom sizes for retail and commercial orders across India.",
+      "UHPC pillars are manufactured By Devyora for projects requiring higher strength and refined finish. Listed as a category-page product. Available in custom sizes for retail and commercial orders across India.",
     ],
     faqs: [
       { q: "When to choose UHPC pillars?", a: "When higher strength and premium finish are required." },
@@ -860,7 +860,7 @@ export const PRODUCT_TYPE_CONTENT: Record<string, ProductTypeContent> = {
   },
   "uv-printed-wall-art": {
     body: [
-      "UV printed wall art is covered under Digitally and UV Printed Wall Art. UV curing suits rigid surfaces and certain outdoor-capable applications. Produced by By Devyora.",
+      "UV printed wall art is covered under Digitally and UV Printed Wall Art. UV curing suits rigid surfaces and certain outdoor-capable applications. Produced By Devyora.",
     ],
     faqs: [
       { q: "Difference from digital print?", a: "UV cures ink with light; good for rigid surfaces." },
@@ -882,7 +882,7 @@ export const PRODUCT_TYPE_CONTENT: Record<string, ProductTypeContent> = {
   },
   "wall-designer-tiles": {
     body: [
-      "Designer tiles for decorative wall and feature wall applications. Custom designs. Supplied by By Devyora pan-India.",
+      "Designer tiles for decorative wall and feature wall applications. Custom designs. Supplied By Devyora pan-India.",
     ],
     faqs: [
       { q: "Suitable for feature walls?", a: "Yes." },

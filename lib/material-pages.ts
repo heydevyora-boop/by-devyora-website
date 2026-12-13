@@ -43,7 +43,7 @@ export type MaterialPageEntry = MaterialPageContent & {
 export function neutralMaterialContent(name: string): MaterialPageContent {
   return {
     eyebrow: `${name} — By Devyora`,
-    intro: `Premium ${name} by By Devyora — custom architectural elements made precisely to your drawings. Designed for durability, refined detailing and seamless installation across residential, commercial and restoration projects.`,
+    intro: `Premium ${name} By Devyora — custom architectural elements made precisely to your drawings. Designed for durability, refined detailing and seamless installation across residential, commercial and restoration projects.`,
     applicationsLabel: `${name} Applications`,
     applications: [],
     productsLabel: `${name} Products`,

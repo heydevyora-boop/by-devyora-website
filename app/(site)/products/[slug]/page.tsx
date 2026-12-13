@@ -60,7 +60,7 @@ export async function generateMetadata({
       description:
         typeSeo ??
         product.shortDescription ??
-        `Premium ${product.name} by By Devyora. Custom-made to your drawings with lasting quality for residential and commercial projects across India.`,
+        `Premium ${product.name} By Devyora. Custom-made to your drawings with lasting quality for residential and commercial projects across India.`,
       path: `/products/${product.slug}`,
       image: product.images[0]?.url ?? undefined,
       type: "product",
@@ -73,7 +73,7 @@ export async function generateMetadata({
     title: PRODUCT_TYPE_CONTENT[fallback.type.slug]?.title ?? fallback.type.name,
     description:
       PRODUCT_TYPE_SEO[fallback.type.slug] ??
-      `Premium ${fallback.type.name} by By Devyora. Custom-made to your drawings with lasting quality for residential and commercial projects across India.`,
+      `Premium ${fallback.type.name} By Devyora. Custom-made to your drawings with lasting quality for residential and commercial projects across India.`,
     path: `/products/${slug}`,
     type: "product",
   });
@@ -240,7 +240,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
           }}
         >
           {PRODUCT_TYPE_SEO[fallback.type.slug] ??
-            `Premium ${fallback.type.name} crafted by By Devyora — custom architectural elements made precisely to your drawings. Designed for durability, refined detailing and seamless installation across residential, commercial and restoration projects.`}
+            `Premium ${fallback.type.name} crafted By Devyora — custom architectural elements made precisely to your drawings. Designed for durability, refined detailing and seamless installation across residential, commercial and restoration projects.`}
         </p>
 
         <TypeHeroImage typeSlug={fallback.type.slug} />
@@ -363,7 +363,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
       >
         {typeSeo ||
           product.shortDescription ||
-          `Premium ${product.name} crafted by By Devyora — custom architectural elements made precisely to your drawings. Designed for durability, refined detailing and seamless installation across residential, commercial and restoration projects.`}
+          `Premium ${product.name} crafted By Devyora — custom architectural elements made precisely to your drawings. Designed for durability, refined detailing and seamless installation across residential, commercial and restoration projects.`}
       </p>
 
       <ProductDetailInteractive

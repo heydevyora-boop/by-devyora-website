@@ -115,7 +115,7 @@ export const JOURNAL_PRODUCTS: JournalProduct[] = [
     name: "GRC Pillars",
     title: "GRC Pillars – Lightweight & Decorative Columns",
     description:
-      "Premium GRC Pillars that are much lighter than traditional columns while offering excellent strength and elegant designs. Ideal for elevations, entrances and interiors. Custom-made by By Devyora.",
+      "Premium GRC Pillars that are much lighter than traditional columns while offering excellent strength and elegant designs. Ideal for elevations, entrances and interiors. Custom-made By Devyora.",
     ...typeImage("grc", "GRC", "grc-pillars"),
     href: productHref("grc-pillars"),
   },
@@ -135,7 +135,7 @@ export const JOURNAL_PRODUCTS: JournalProduct[] = [
     name: "GRC Brackets",
     title: "GRC Brackets – Decorative Support Elements",
     description:
-      "Precision-made GRC Brackets and corbels for balconies, projections and elevation detailing. Strong yet lightweight architectural elements by By Devyora.",
+      "Precision-made GRC Brackets and corbels for balconies, projections and elevation detailing. Strong yet lightweight architectural elements By Devyora.",
     ...typeImage("grc", "GRC", "grc-brackets"),
     href: productHref("grc-brackets"),
   },
@@ -155,7 +155,7 @@ export const JOURNAL_PRODUCTS: JournalProduct[] = [
     name: "GRC Cornices",
     title: "GRC Cornices – Decorative Facade Mouldings",
     description:
-      "Lightweight GRC Cornices for elevation detailing and facade mouldings. Add classical definition and clean shadow lines to any building front, custom-made by By Devyora.",
+      "Lightweight GRC Cornices for elevation detailing and facade mouldings. Add classical definition and clean shadow lines to any building front, custom-made By Devyora.",
     ...typeImage("grc", "GRC", "grc-cornices"),
     href: productHref("grc-cornices"),
   },
@@ -175,7 +175,7 @@ export const JOURNAL_PRODUCTS: JournalProduct[] = [
     name: "GRC Jharokha",
     title: "GRC Jharokha – Traditional Projected Balconies",
     description:
-      "GRC Jharokha brings traditional Indian architectural charm to modern facades. Lightweight, durable and fully customizable, crafted by By Devyora.",
+      "GRC Jharokha brings traditional Indian architectural charm to modern facades. Lightweight, durable and fully customizable, crafted By Devyora.",
     ...typeImage("grc", "GRC", "grc-jharokha"),
     href: productHref("grc-jharokha"),
   },
@@ -207,7 +207,7 @@ export const JOURNAL_PRODUCTS: JournalProduct[] = [
     name: "FRP Pillars",
     title: "FRP Pillars – Lightweight Decorative Columns",
     description:
-      "Extremely lightweight FRP Pillars ideal for both decorative and feature applications. Available in classical and modern designs. Manufactured by By Devyora.",
+      "Extremely lightweight FRP Pillars ideal for both decorative and feature applications. Available in classical and modern designs. Manufactured By Devyora.",
     ...typeImage("frp", "FRP", "frp-pillars"),
     href: productHref("frp-pillars"),
   },
@@ -247,7 +247,7 @@ export const JOURNAL_PRODUCTS: JournalProduct[] = [
     name: "FRP Decorative Screens",
     title: "FRP Decorative Screens",
     description:
-      "Custom FRP Decorative Screens for modern architectural projects. Lightweight, durable and design-flexible solutions by By Devyora.",
+      "Custom FRP Decorative Screens for modern architectural projects. Lightweight, durable and design-flexible solutions By Devyora.",
     ...typeImage("frp", "FRP", "frp-decorative-screens"),
     href: productHref("frp-decorative-screens"),
   },
@@ -257,7 +257,7 @@ export const JOURNAL_PRODUCTS: JournalProduct[] = [
     name: "FRP Props",
     title: "FRP Props – Lightweight Decorative Architectural Props",
     description:
-      "FRP Props are used for decorative structural detailing, display setups and architectural features. Lightweight, durable and easy to install, manufactured by By Devyora.",
+      "FRP Props are used for decorative structural detailing, display setups and architectural features. Lightweight, durable and easy to install, manufactured By Devyora.",
     ...typeImage("frp", "FRP", "frp-props"),
     href: productHref("frp-props"),
   },
@@ -277,7 +277,7 @@ export const JOURNAL_PRODUCTS: JournalProduct[] = [
     name: "FRP Cornices",
     title: "FRP Cornices – Lightweight Facade Mouldings",
     description:
-      "FRP Cornices give elevations a defined, classical profile without added structural load. Weather-resistant and custom-made by By Devyora.",
+      "FRP Cornices give elevations a defined, classical profile without added structural load. Weather-resistant and custom-made By Devyora.",
     ...typeImage("frp", "FRP", "frp-cornices"),
     href: productHref("frp-cornices"),
   },
@@ -297,7 +297,7 @@ export const JOURNAL_PRODUCTS: JournalProduct[] = [
     name: "FRP Jharokha",
     title: "FRP Jharokha – Traditional Projected Balcony Elements",
     description:
-      "FRP Jharokha recreates traditional projected balcony designs in a lightweight, weather-resistant material. Fully customizable by By Devyora.",
+      "FRP Jharokha recreates traditional projected balcony designs in a lightweight, weather-resistant material. Fully customizable By Devyora.",
     ...typeImage("frp", "FRP", "frp-jharokha"),
     href: productHref("frp-jharokha"),
   },
@@ -349,7 +349,7 @@ export const JOURNAL_PRODUCTS: JournalProduct[] = [
     name: "UHPC Capitals",
     title: "UHPC Capitals – Durable Column Top Elements",
     description:
-      "UHPC Capitals offer a crisp, long-lasting finish for architectural columns. High-density and weather-resistant, manufactured by By Devyora.",
+      "UHPC Capitals offer a crisp, long-lasting finish for architectural columns. High-density and weather-resistant, manufactured By Devyora.",
     ...typeImage("uhpc", "UHPC", "uhpc-capitals"),
     href: productHref("uhpc-capitals"),
   },
@@ -567,7 +567,7 @@ export const JOURNAL_PRODUCTS: JournalProduct[] = [
     name: "Marble Capitals",
     title: "Marble Capitals – Premium Column Top Elements",
     description:
-      "Marble Capitals add a timeless, luxurious finish to architectural columns. Hand-finished in classical and custom designs by By Devyora.",
+      "Marble Capitals add a timeless, luxurious finish to architectural columns. Hand-finished in classical and custom designs By Devyora.",
     ...typeImage("marble", "Marble", "marble-capitals"),
     href: productHref("marble-capitals"),
   },
@@ -721,7 +721,7 @@ export const JOURNAL_PRODUCTS: JournalProduct[] = [
     name: "Concrete Wall Art",
     title: "Concrete Wall Art – Textured Decorative Panels",
     description:
-      "Concrete Wall Art offers a bold, textured finish for feature walls and facades. Durable, weather-resistant and custom-designed by By Devyora.",
+      "Concrete Wall Art offers a bold, textured finish for feature walls and facades. Durable, weather-resistant and custom-designed By Devyora.",
     ...typeImage("wall-art", "Wall Art", "concrete-wall-art"),
     href: productHref("concrete-wall-art"),
   },
@@ -761,7 +761,7 @@ export const JOURNAL_PRODUCTS: JournalProduct[] = [
     name: "FRP Wall Art",
     title: "FRP Wall Art – Lightweight Dimensional Wall Features",
     description:
-      "FRP Wall Art adds dimensional, sculptural detailing to walls without added weight. Weather-resistant and custom-made by By Devyora.",
+      "FRP Wall Art adds dimensional, sculptural detailing to walls without added weight. Weather-resistant and custom-made By Devyora.",
     ...typeImage("wall-art", "Wall Art", "frp-wall-art"),
     href: productHref("frp-wall-art"),
   },

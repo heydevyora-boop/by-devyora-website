@@ -101,7 +101,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   return buildMetadata({
     title: `${resolved.entityName} in ${resolved.location.name}`,
-    description: `Premium ${resolved.entityName} in ${resolved.location.name} by By Devyora. Custom-made to your drawings with lasting quality for residential and commercial projects.`,
+    description: `Premium ${resolved.entityName} in ${resolved.location.name} By Devyora. Custom-made to your drawings with lasting quality for residential and commercial projects.`,
     path: `/products/${slug}/${locationSlug}`,
     type: "product",
   });

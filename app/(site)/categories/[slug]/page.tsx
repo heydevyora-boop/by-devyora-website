@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!category) return {};
   return buildMetadata({
     title: category.name,
-    description: category.description ?? `${category.name} — architectural products by By Devyora.`,
+    description: category.description ?? `${category.name} — architectural products By Devyora.`,
     path: `/categories/${category.slug}`,
   });
 }
