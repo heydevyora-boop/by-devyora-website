@@ -15,7 +15,7 @@ export const metadata: Metadata = buildMetadata({
 
 export default function JournalPage() {
   return (
-    <main style={{ background: "#FBF6EF" }}>
+    <main style={{ background: "#FFFFFF" }}>
       <div style={{ padding: `clamp(48px, 9vw, 130px) ${pagePadX} clamp(64px, 10vw, 160px)` }}>
         <Breadcrumbs items={[{ name: "Journal", path: "/journal" }]} />
         <Eyebrow>The Journal</Eyebrow>

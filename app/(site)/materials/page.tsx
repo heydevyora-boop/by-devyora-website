@@ -42,7 +42,7 @@ export default async function MaterialsPage() {
   });
 
   return (
-    <main style={{ background: "#F7F6F3", color: theme.color.ink }}>
+    <main style={{ background: "#FFFFFF", color: theme.color.ink }}>
       <Breadcrumbs items={[{ name: "Products", path: "/materials" }]} />
 
       {/* Reference-style collection hero */}
