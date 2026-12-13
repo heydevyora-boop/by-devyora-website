@@ -22,72 +22,72 @@ export const MATERIAL_SEO_KEYWORDS: Record<string, MaterialSeoEntry> = {
   grc: {
     titleKeyword: "GRC Facade Installation & Panel Fixing",
     description:
-      "GRC facade installation techniques, panel fixing methods and mould making process for lightweight, curved architectural cladding — made to drawing By Devyora.",
+      "GRC products manufactured in-house By Devyora. Pillars, capitals, brackets, jali, cornices and more. Custom-made. Supply and installation across India.",
   },
   frp: {
     titleKeyword: "FRP Canopy & Cladding Installation",
     description:
-      "FRP canopy installation techniques, cladding panel fixing methods and gelcoat finishing process for lightweight architectural elements — made to drawing By Devyora.",
+      "FRP architectural products manufactured By Devyora. Pillars, jali, screens, cornices, planters and more. Lightweight. Supply across India.",
   },
   terracotta: {
     titleKeyword: "Terracotta Rainscreen & Jali Installation",
     description:
-      "Terracotta rainscreen cladding systems, baguette installation methods and jali screen installation for natural clay facades — made to drawing By Devyora.",
+      "Terracotta products manufactured By Devyora. Jali, cladding bricks, flooring, planters and murals. Custom finishes. Supply across India.",
   },
   wpc: {
     titleKeyword: "WPC Decking & Cladding Installation",
     description:
-      "WPC decking installation techniques, cladding board fixing methods and pergola construction process for durable, waterproof composite outdoor systems By Devyora.",
+      "WPC pergolas, gazebos and deck flooring manufactured By Devyora. Wood look with composite durability. Supply across India.",
   },
   uhpc: {
     titleKeyword: "UHPC Panel Installation & Fixing",
     description:
-      "UHPC wall panel installation techniques, panel fixing and anchoring methods for ultra high performance concrete cladding systems By Devyora.",
+      "UHPC wall panels, pillars and elements manufactured By Devyora. Higher strength and refined finish. Supply across India.",
   },
   marble: {
     titleKeyword: "Marble Inlay & Cladding Installation",
     description:
-      "Marble inlay installation techniques, capital and cornice fixing methods and wall cladding systems for architectural marble By Devyora.",
+      "Marble products By Devyora. Mandirs, statues, basins, wall art, inlay flooring and countertops. Made to order. Supply across India.",
   },
   "grg-pop": {
     titleKeyword: "GRG POP Ceiling & Cornice Installation",
     description:
-      "GRG POP ceiling installation techniques, cornice fixing methods and wall panel installation systems for lightweight decorative mouldings By Devyora.",
+      "GRG POP cornices, ceiling elements, capitals and panels manufactured By Devyora. Fine detailing for interiors. Supply across India.",
   },
   planters: {
     titleKeyword: "Architectural Planter Installation",
     description:
-      "Large outdoor planter installation methods with drainage detailing for architectural planters — commercial planter systems for landscape By Devyora.",
+      "Architectural planters By Devyora in GRC, FRP, concrete, ceramic and terracotta. Custom sizes. Supply across India.",
   },
   "wall-art": {
     titleKeyword: "Wall Art Installation & Mounting",
     description:
-      "Wall art installation techniques for interiors, concrete and UV printed wall art mounting and fixing systems By Devyora.",
+      "Architectural wall art By Devyora. Concrete, FRP, digitally printed, UV printed and stone. Custom designs. Supply across India.",
   },
   brass: {
     titleKeyword: "Brass Antique Installation & Fixing",
     description:
-      "Brass antique installation and fixing methods, decorative brass element mounting techniques and surface finishing process By Devyora.",
+      "Handcrafted brass antiques and decorative elements By Devyora. Custom designs. Supply across India.",
   },
   "handmade-ceramics": {
     titleKeyword: "Handmade Ceramic Tile & Basin Installation",
     description:
-      "Handmade ceramic tile installation techniques, mural fixing methods and basin installation for artisan ceramic surfaces By Devyora.",
+      "Handmade ceramic tiles, basins and planters By Devyora. Artisan quality with natural variation. Custom glazes. Supply across India.",
   },
   terrazzo: {
     titleKeyword: "Terrazzo Flooring & Inlay Installation",
     description:
-      "Terrazzo flooring installation techniques, on-site pouring and finishing process and inlay installation methods By Devyora.",
+      "Terrazzo products By Devyora. In-situ flooring, cast tiles, inlay and basins. Custom chips and colours. Supply and on-site work across India.",
   },
   "designer-tiles": {
     titleKeyword: "Designer Tile Installation Techniques",
     description:
-      "Designer wall tile installation techniques, feature wall tile laying methods and designer floor tile installation By Devyora.",
+      "Designer tiles By Devyora for floors, walls and accent highlights. Custom designs. Supply across India.",
   },
   basins: {
     titleKeyword: "Designer Basin Installation & Fixing",
     description:
-      "Designer wash basin installation methods, countertop basin fixing techniques and marble, terrazzo, UHPC or ceramic basin installation By Devyora.",
+      "Premium wash basins By Devyora in marble, terrazzo, handmade ceramic and UHPC. Custom shapes. Supply across India.",
   },
 };
 

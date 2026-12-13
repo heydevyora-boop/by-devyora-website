@@ -8,7 +8,7 @@ import { CityRepository } from "@/lib/repositories/city.repository";
 import { CityCoverage } from "@/components/site/city-coverage";
 import { theme, pagePadX } from "@/lib/theme";
 import { ImagePlaceholder } from "@/components/site/ui";
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata, faqJsonLd } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import { RequirementForm } from "@/components/site/requirement-form";
 import {
@@ -19,6 +19,8 @@ import {
   type MaterialPageContent,
 } from "@/lib/material-pages";
 import { MATERIAL_SEO_KEYWORDS } from "@/lib/seo-keywords";
+import { MATERIAL_CONTENT } from "@/lib/material-content";
+import { JsonLd } from "@/components/site/json-ld";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -54,7 +56,9 @@ export async function generateMetadata({
 
   if (material) {
     return buildMetadata({
-      title: `${material.name} — ${seo?.titleKeyword ?? "Architectural Material System"}`,
+      // Only overrides the <title> tag — the on-page H1 stays material.name
+      // so it never drifts from breadcrumbs, nav or "<Name> in <City>" pages.
+      title: MATERIAL_CONTENT[slug]?.title ?? `${material.name} — ${seo?.titleKeyword ?? "Architectural Material System"}`,
       description: seo?.description ?? material.description ?? material.tagline,
       path: `/materials/${material.slug}`,
       image: material.heroImage ?? undefined,
@@ -71,11 +75,76 @@ export async function generateMetadata({
     : resolveMaterialHeroImage(slug, name, null);
 
   return buildMetadata({
-    title: `${name} — ${seo?.titleKeyword ?? "Architectural Material System"}`,
+    title: MATERIAL_CONTENT[slug]?.title ?? `${name} — ${seo?.titleKeyword ?? "Architectural Material System"}`,
     description: seo?.description ?? fallback?.intro ?? neutralMaterialContent(name).intro,
     path: `/materials/${slug}`,
     image: hero?.url,
   });
+}
+
+/** The long-form description section — one or more paragraphs, hand-authored
+ * per material in lib/material-content.ts. Same divider/typography the
+ * product-type pages use for their own long-form section
+ * (app/(site)/products/[slug]/page.tsx), so the two feel like one system. */
+function MaterialBodySection({ paragraphs }: { paragraphs: string[] }) {
+  if (paragraphs.length === 0) return null;
+  return (
+    <section
+      style={{
+        padding: "clamp(48px, 7vw, 88px) 0 0",
+        borderTop: `1px solid ${theme.color.border}`,
+        marginTop: "clamp(48px, 7vw, 88px)",
+      }}
+    >
+      {paragraphs.map((paragraph, i) => (
+        <p
+          key={i}
+          style={{
+            maxWidth: "68ch",
+            fontSize: 15,
+            lineHeight: 1.75,
+            color: "#4A4844",
+            margin: i === paragraphs.length - 1 ? 0 : "0 0 18px",
+          }}
+        >
+          {paragraph}
+        </p>
+      ))}
+    </section>
+  );
+}
+
+/** FAQ section for a material, hand-authored in lib/material-content.ts —
+ * same card/border language as the product-type pages' own FAQ section.
+ * Emits matching FAQPage JSON-LD so the questions are eligible for a rich
+ * result in search. */
+function MaterialFaqSection({ faqs, cta }: { faqs: { q: string; a: string }[]; cta: string }) {
+  if (faqs.length === 0) return null;
+  return (
+    <section style={{ padding: "clamp(40px, 6vw, 72px) 0 0" }}>
+      <JsonLd data={faqJsonLd(faqs.map((f) => ({ question: f.q, answer: f.a })))} />
+      <div
+        style={{
+          fontSize: 10,
+          letterSpacing: "0.3em",
+          textTransform: "uppercase",
+          color: theme.color.accent,
+          paddingBottom: 18,
+          borderBottom: `1px solid ${theme.color.ink}`,
+          marginBottom: 4,
+        }}
+      >
+        Frequently Asked Questions
+      </div>
+      {faqs.map((faq, i) => (
+        <div key={i} style={{ padding: "20px 0", borderBottom: `1px solid ${theme.color.border}` }}>
+          <div style={{ fontFamily: theme.font.serif, fontSize: 18, marginBottom: 8 }}>{faq.q}</div>
+          <div style={{ fontSize: 14, color: theme.color.muted, lineHeight: 1.6 }}>{faq.a}</div>
+        </div>
+      ))}
+      {cta && <p style={{ margin: "20px 0 0", fontSize: 13, color: theme.color.accent }}>{cta}</p>}
+    </section>
+  );
 }
 
 export default async function MaterialDetailPage({ params }: PageProps) {
@@ -156,11 +225,16 @@ export default async function MaterialDetailPage({ params }: PageProps) {
           </p>
         </div>
 
+        <MaterialBodySection paragraphs={MATERIAL_CONTENT[slug]?.body ?? []} />
+        <MaterialFaqSection faqs={MATERIAL_CONTENT[slug]?.faqs ?? []} cta={MATERIAL_CONTENT[slug]?.cta ?? ""} />
+
         <RequirementForm
           eyebrow={content.ctaEyebrow}
           description={content.ctaDescription}
           idPrefix={slug}
         />
+
+        <CityCoverage label={name} entityName={name} basePath={`/materials/${slug}/overview`} />
       </main>
     );
   }
@@ -939,6 +1013,9 @@ export default async function MaterialDetailPage({ params }: PageProps) {
         )}
       </section>
       )}
+
+      <MaterialBodySection paragraphs={MATERIAL_CONTENT[materialSlug]?.body ?? []} />
+      <MaterialFaqSection faqs={MATERIAL_CONTENT[materialSlug]?.faqs ?? []} cta={MATERIAL_CONTENT[materialSlug]?.cta ?? ""} />
 
       {/* =========================================================
           CITY COVERAGE
