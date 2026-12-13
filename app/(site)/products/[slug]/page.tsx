@@ -11,6 +11,7 @@ import { JsonLd } from "@/components/site/json-ld";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import { ProductLink } from "@/components/site/product-link";
 import { RequirementForm } from "@/components/site/requirement-form";
+import { ProductHeroLanding } from "@/components/site/product-hero-landing";
 import { CityCoverage } from "@/components/site/city-coverage";
 import {
   ALL_PRODUCT_TYPE_SLUGS,
@@ -243,7 +244,17 @@ export default async function ProductDetailPage({ params }: PageProps) {
             `Premium ${fallback.type.name} crafted By Devyora — custom architectural elements made precisely to your drawings. Designed for durability, refined detailing and seamless installation across residential, commercial and restoration projects.`}
         </p>
 
-        <TypeHeroImage typeSlug={fallback.type.slug} />
+        {fallback.materialSlug === "grc" || fallback.materialSlug === "frp" ? (
+          <ProductHeroLanding
+            typeSlug={fallback.type.slug}
+            typeName={fallback.type.name}
+            materialSlug={fallback.materialSlug}
+            materialLabel={materialName}
+            idPrefix={slug}
+          />
+        ) : (
+          <TypeHeroImage typeSlug={fallback.type.slug} />
+        )}
 
         <TypeBodySection paragraphs={fallbackTypeContent?.body ?? []} />
         <TypeFaqSection faqs={fallbackTypeContent?.faqs ?? []} cta={fallbackTypeContent?.cta ?? ""} />
@@ -273,8 +284,15 @@ export default async function ProductDetailPage({ params }: PageProps) {
   // result compared to every other product page, where the photo IS the
   // top hero. Feed the type photo into the gallery itself when there's no
   // real upload yet, so it renders in the normal top position instead.
-  const typeSlug = findProductTypeBySlug(product.slug)?.type.slug;
+  const typeMatch = findProductTypeBySlug(product.slug);
+  const typeSlug = typeMatch?.type.slug;
   const typeImage = typeSlug ? PRODUCT_TYPE_IMAGES[typeSlug] : undefined;
+  // GRC and FRP sub-products get the visual hero + "Start Your Project" form
+  // landing section (components/site/product-hero-landing.tsx) in place of
+  // the plain gallery below — every other material's product page is
+  // untouched and keeps ProductDetailInteractive exactly as before.
+  const useHeroLanding =
+    typeMatch?.materialSlug === "grc" || typeMatch?.materialSlug === "frp";
   // Same reasoning as generateMetadata above: a type-sample's shortDescription
   // is only generic seed boilerplate, so the keyword-targeted sentence takes
   // priority over it here too, for a real (non-type) product's authored text.
@@ -366,22 +384,32 @@ export default async function ProductDetailPage({ params }: PageProps) {
           `Premium ${product.name} crafted By Devyora — custom architectural elements made precisely to your drawings. Designed for durability, refined detailing and seamless installation across residential, commercial and restoration projects.`}
       </p>
 
-      <ProductDetailInteractive
-        productName={product.name}
-        images={galleryImages}
-        variants={product.variants.map((v) => ({
-          id: v.id,
-          sku: v.sku,
-          name: v.name,
-          size: v.size,
-          finish: v.finish,
-          color: v.color,
-          price: v.price ? v.price.toString() : null,
-          currency: v.currency,
-          inStock: v.inStock,
-          isDefault: v.isDefault,
-        }))}
-      />
+      {useHeroLanding && typeMatch ? (
+        <ProductHeroLanding
+          typeSlug={typeMatch.type.slug}
+          typeName={typeMatch.type.name}
+          materialSlug={typeMatch.materialSlug}
+          materialLabel={product.material.name}
+          idPrefix={product.slug}
+        />
+      ) : (
+        <ProductDetailInteractive
+          productName={product.name}
+          images={galleryImages}
+          variants={product.variants.map((v) => ({
+            id: v.id,
+            sku: v.sku,
+            name: v.name,
+            size: v.size,
+            finish: v.finish,
+            color: v.color,
+            price: v.price ? v.price.toString() : null,
+            currency: v.currency,
+            inStock: v.inStock,
+            isDefault: v.isDefault,
+          }))}
+        />
+      )}
 
       <TypeBodySection paragraphs={bodyParagraphs} />
 
