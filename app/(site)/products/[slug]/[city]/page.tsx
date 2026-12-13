@@ -12,22 +12,23 @@ import {
   withoutSampleSuffix,
   PRODUCT_TYPE_IMAGES,
 } from "@/lib/product-types";
-import { SERVICE_CITIES, SERVICE_STATE_LIST, SERVICE_COUNTRIES, ALL_LOCATION_SLUGS } from "@/lib/data/service-cities";
+import { SERVICE_CITIES, SERVICE_STATE_LIST, SERVICE_COUNTRIES, PREBUILD_CITY_SLUGS } from "@/lib/data/service-cities";
 
 type PageProps = { params: Promise<{ slug: string; city: string }> };
 
 /**
- * Prebuilds every real `/products/<slug>/<location>` page at deploy time —
- * same reasoning as the materials location route's generateStaticParams:
- * with every product type crossed against every city/state/country, almost
- * every real visit used to be the uncached "first" render. `revalidate`
- * below still refreshes these hourly.
+ * Prebuilds every `/products/<slug>/<location>` page for PREBUILD_CITY_SLUGS
+ * (see that constant for why it's a curated subset of every location, not
+ * all of them — crossed against every product that's ~2,300 pages here
+ * instead of ~13,700). Every other location still works, just via the
+ * existing on-demand render + hourly `revalidate` below, same as before any
+ * of this route had generateStaticParams at all.
  */
 export async function generateStaticParams() {
   const products = await ProductRepository.listPublishedSlugs();
   const slugs = new Set([...products.map((p) => p.slug), ...ALL_PRODUCT_TYPE_SLUGS]);
 
-  return Array.from(slugs).flatMap((slug) => ALL_LOCATION_SLUGS.map((city) => ({ slug, city })));
+  return Array.from(slugs).flatMap((slug) => PREBUILD_CITY_SLUGS.map((city) => ({ slug, city })));
 }
 
 export const revalidate = 3600;
@@ -48,6 +49,22 @@ export const revalidate = 3600;
  * form, with text and photos added later via the admin panel once that
  * data is ready).
  */
+// Every location variant of the same product slug (up to 146 of them) needs
+// the identical database row — generateMetadata and the page component each
+// call resolve() too, doubling that again. Caching findBySlug's result per
+// slug for the lifetime of the process turns what was ~2 database round
+// trips per page into one per distinct product, total, which is most of why
+// static generation was slow enough to blow past Vercel's build time limit.
+const productBySlugCache = new Map<string, ReturnType<typeof ProductRepository.findBySlug>>();
+function findProductBySlugCached(slug: string) {
+  let pending = productBySlugCache.get(slug);
+  if (!pending) {
+    pending = ProductRepository.findBySlug(slug);
+    productBySlugCache.set(slug, pending);
+  }
+  return pending;
+}
+
 async function resolve(slug: string, locationSlug: string) {
   const location =
     SERVICE_CITIES.find((c) => c.slug === locationSlug) ??
@@ -55,7 +72,7 @@ async function resolve(slug: string, locationSlug: string) {
     SERVICE_COUNTRIES.find((c) => c.slug === locationSlug);
   if (!location) return null;
 
-  const product = await ProductRepository.findBySlug(slug);
+  const product = await findProductBySlugCached(slug);
   if (product && product.status === "PUBLISHED") {
     // The identical photo the product's own /products/<slug> page shows:
     // its own uploaded image if it has one, else (every type-sample

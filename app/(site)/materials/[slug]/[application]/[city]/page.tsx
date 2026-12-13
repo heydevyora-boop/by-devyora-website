@@ -6,7 +6,7 @@ import { theme, pagePadX } from "@/lib/theme";
 import { buildMetadata } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import { RequirementForm } from "@/components/site/requirement-form";
-import { SERVICE_CITIES, SERVICE_STATE_LIST, SERVICE_COUNTRIES, ALL_LOCATION_SLUGS } from "@/lib/data/service-cities";
+import { SERVICE_CITIES, SERVICE_STATE_LIST, SERVICE_COUNTRIES, PREBUILD_CITY_SLUGS } from "@/lib/data/service-cities";
 import { MATERIAL_PAGE_CONTENT, SPECIAL_MATERIAL_NAMES, resolveMaterialHeroImage } from "@/lib/material-pages";
 
 type PageProps = {
@@ -14,17 +14,17 @@ type PageProps = {
 };
 
 /**
- * Prebuilds every real `/materials/<slug>/<application>/<location>` page at
- * deploy time instead of rendering each on first visit — with ~21,000
- * material+product location pages site-wide, "first visit renders it" meant
- * almost every real visit (including Googlebot's first crawl of a URL,
- * right after it's indexed) hit an uncached, on-demand render. `revalidate`
- * below still keeps these fresh hourly; this just removes the "someone has
- * to be the unlucky first visitor" cold-render cost entirely.
+ * Prebuilds every `/materials/<slug>/<application>/<location>` page for
+ * PREBUILD_CITY_SLUGS (see that constant for why it's a curated subset of
+ * every location, not all of them — crossed against every material
+ * application that's ~1,350 pages here instead of ~7,900). Every other
+ * location still works, just via the existing on-demand render + hourly
+ * `revalidate` below, same as before any of this route had
+ * generateStaticParams at all.
  *
  * One entry per material application (every real one from the database,
  * plus the "overview" placeholder city-coverage.tsx links to for a material
- * with none) crossed with every location.
+ * with none) crossed with every prebuilt location.
  */
 export async function generateStaticParams() {
   const [materialApplications, materials] = await Promise.all([
@@ -41,7 +41,7 @@ export async function generateStaticParams() {
   ];
 
   return entries.flatMap(({ materialSlug, applicationSlug }) =>
-    ALL_LOCATION_SLUGS.map((city) => ({ slug: materialSlug, application: applicationSlug, city }))
+    PREBUILD_CITY_SLUGS.map((city) => ({ slug: materialSlug, application: applicationSlug, city }))
   );
 }
 
@@ -73,6 +73,23 @@ export const revalidate = 3600;
  * e.g. "GRC Pillars in Indore" 404'd even though /materials/grc itself
  * didn't.
  */
+// Every location variant of the same material (up to 146 of them, several
+// applications each) needs the identical database row — generateMetadata
+// and the page component each call resolve() too, doubling that again.
+// Caching findBySlug's result per slug for the lifetime of the process
+// turns what was ~2 database round trips per page into one per distinct
+// material, total, which is most of why static generation was slow enough
+// to blow past Vercel's build time limit.
+const materialBySlugCache = new Map<string, ReturnType<typeof MaterialRepository.findBySlug>>();
+function findMaterialBySlugCached(slug: string) {
+  let pending = materialBySlugCache.get(slug);
+  if (!pending) {
+    pending = MaterialRepository.findBySlug(slug);
+    materialBySlugCache.set(slug, pending);
+  }
+  return pending;
+}
+
 async function resolve(
   materialSlug: string,
   applicationSlug: string,
@@ -84,7 +101,7 @@ async function resolve(
     SERVICE_COUNTRIES.find((c) => c.slug === locationSlug);
   if (!location) return null;
 
-  const material = await MaterialRepository.findBySlug(materialSlug);
+  const material = await findMaterialBySlugCached(materialSlug);
   const fallbackName = MATERIAL_PAGE_CONTENT[materialSlug]?.name ?? SPECIAL_MATERIAL_NAMES[materialSlug];
   if (!material && !fallbackName) return null;
 

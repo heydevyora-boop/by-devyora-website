@@ -116,3 +116,31 @@ export const ALL_LOCATION_SLUGS: string[] = [
   ...SERVICE_STATE_LIST.map((s) => s.slug),
   ...SERVICE_COUNTRIES.map((c) => c.slug),
 ];
+
+/**
+ * A curated subset of SERVICE_CITIES — major metros and state capitals
+ * spread across every region of India — used to cap how many
+ * `/products/<slug>/<location>` and `/materials/<slug>/<application>/<location>`
+ * pages get prebuilt at deploy time.
+ *
+ * Why not ALL_LOCATION_SLUGS: crossed against every product/material
+ * application, the full list (146 locations) produces roughly 21,000 pages.
+ * Each one needs its own database lookup during static generation, and on
+ * Vercel that first attempt measured well under 300 pages/minute — the
+ * build hit Vercel's 45-minute hard limit a little under halfway through
+ * and failed outright, deploying nothing. This list keeps the prebuilt
+ * total in the low thousands, comfortably inside that budget.
+ *
+ * Every location NOT in this list still works — `dynamicParams` defaults to
+ * true, so a page for any of them still renders (and is then cached for an
+ * hour via `revalidate`) the first time someone visits it, exactly as every
+ * page in this app worked before static prebuilding existed. Only these
+ * cities get the zero-cold-start treatment of being built in advance; pick
+ * them for being the ones real search traffic actually looks for.
+ */
+export const PREBUILD_CITY_SLUGS: string[] = [
+  "mumbai", "bengaluru", "hyderabad", "chennai", "kolkata", "pune", "ahmedabad",
+  "jaipur", "lucknow", "bhopal", "indore", "chandigarh", "gurugram", "kochi",
+  "visakhapatnam", "bhubaneswar", "patna", "raipur", "guwahati", "coimbatore",
+  "amritsar", "dehradun", "udaipur", "thiruvananthapuram", "kanpur",
+];
