@@ -102,3 +102,17 @@ export const SERVICE_COUNTRIES: ServiceCity[] = COUNTRY_NAMES.map((name) => ({
   name,
   slug: slugifyName(name),
 }));
+
+/**
+ * Every location slug this site has a landing page for — cities, states and
+ * countries combined (the three lists never share a slug). Used wherever a
+ * route needs the full cross-join of "every location" rather than one level
+ * specifically, e.g. a `generateStaticParams` that prebuilds every
+ * `/products/<slug>/<location>` and `/materials/<slug>/<application>/<location>`
+ * page at build time instead of rendering each on first visit.
+ */
+export const ALL_LOCATION_SLUGS: string[] = [
+  ...SERVICE_CITIES.map((c) => c.slug),
+  ...SERVICE_STATE_LIST.map((s) => s.slug),
+  ...SERVICE_COUNTRIES.map((c) => c.slug),
+];

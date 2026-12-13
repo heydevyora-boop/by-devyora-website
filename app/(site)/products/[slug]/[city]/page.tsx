@@ -7,13 +7,28 @@ import { buildMetadata } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import { RequirementForm } from "@/components/site/requirement-form";
 import {
+  ALL_PRODUCT_TYPE_SLUGS,
   findProductTypeBySlug,
   withoutSampleSuffix,
   PRODUCT_TYPE_IMAGES,
 } from "@/lib/product-types";
-import { SERVICE_CITIES, SERVICE_STATE_LIST, SERVICE_COUNTRIES } from "@/lib/data/service-cities";
+import { SERVICE_CITIES, SERVICE_STATE_LIST, SERVICE_COUNTRIES, ALL_LOCATION_SLUGS } from "@/lib/data/service-cities";
 
 type PageProps = { params: Promise<{ slug: string; city: string }> };
+
+/**
+ * Prebuilds every real `/products/<slug>/<location>` page at deploy time —
+ * same reasoning as the materials location route's generateStaticParams:
+ * with every product type crossed against every city/state/country, almost
+ * every real visit used to be the uncached "first" render. `revalidate`
+ * below still refreshes these hourly.
+ */
+export async function generateStaticParams() {
+  const products = await ProductRepository.listPublishedSlugs();
+  const slugs = new Set([...products.map((p) => p.slug), ...ALL_PRODUCT_TYPE_SLUGS]);
+
+  return Array.from(slugs).flatMap((slug) => ALL_LOCATION_SLUGS.map((city) => ({ slug, city })));
+}
 
 export const revalidate = 3600;
 

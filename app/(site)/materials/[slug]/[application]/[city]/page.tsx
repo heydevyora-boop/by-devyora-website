@@ -6,12 +6,44 @@ import { theme, pagePadX } from "@/lib/theme";
 import { buildMetadata } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import { RequirementForm } from "@/components/site/requirement-form";
-import { SERVICE_CITIES, SERVICE_STATE_LIST, SERVICE_COUNTRIES } from "@/lib/data/service-cities";
+import { SERVICE_CITIES, SERVICE_STATE_LIST, SERVICE_COUNTRIES, ALL_LOCATION_SLUGS } from "@/lib/data/service-cities";
 import { MATERIAL_PAGE_CONTENT, SPECIAL_MATERIAL_NAMES, resolveMaterialHeroImage } from "@/lib/material-pages";
 
 type PageProps = {
   params: Promise<{ slug: string; application: string; city: string }>;
 };
+
+/**
+ * Prebuilds every real `/materials/<slug>/<application>/<location>` page at
+ * deploy time instead of rendering each on first visit — with ~21,000
+ * material+product location pages site-wide, "first visit renders it" meant
+ * almost every real visit (including Googlebot's first crawl of a URL,
+ * right after it's indexed) hit an uncached, on-demand render. `revalidate`
+ * below still keeps these fresh hourly; this just removes the "someone has
+ * to be the unlucky first visitor" cold-render cost entirely.
+ *
+ * One entry per material application (every real one from the database,
+ * plus the "overview" placeholder city-coverage.tsx links to for a material
+ * with none) crossed with every location.
+ */
+export async function generateStaticParams() {
+  const [materialApplications, materials] = await Promise.all([
+    MaterialRepository.listMaterialApplicationSlugs(),
+    MaterialRepository.findAll({ publishedOnly: true }),
+  ]);
+
+  const materialsWithApplications = new Set(materialApplications.map((m) => m.materialSlug));
+  const entries = [
+    ...materialApplications,
+    ...materials
+      .filter((m) => !materialsWithApplications.has(m.slug))
+      .map((m) => ({ materialSlug: m.slug, applicationSlug: "overview" })),
+  ];
+
+  return entries.flatMap(({ materialSlug, applicationSlug }) =>
+    ALL_LOCATION_SLUGS.map((city) => ({ slug: materialSlug, application: applicationSlug, city }))
+  );
+}
 
 export const revalidate = 3600;
 

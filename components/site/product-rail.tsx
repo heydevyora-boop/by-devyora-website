@@ -167,6 +167,18 @@ export function ProductRail({
 
     function onMove(moveEvent: PointerEvent) {
       if (!railRef.current) return;
+      // On a diagonal or fast swipe, some mobile browsers briefly contend
+      // for the gesture against an ancestor's own native scrolling (e.g.
+      // the mobile menu panel this rail sits in, which is `overflow-y:
+      // auto` with `-webkit-overflow-scrolling: touch`) even with
+      // `touch-action: pan-y` already restricting this element to vertical
+      // panning — that contention is what made a real swipe feel like it
+      // "didn't drag" and then still let the card underneath register a
+      // tap on release. preventDefault() here removes that contention; the
+      // listener is registered non-passive below since pointermove
+      // defaults to passive on touch in most browsers, which would
+      // otherwise make this a silent no-op.
+      if (moveEvent.pointerType !== "mouse") moveEvent.preventDefault();
       const delta = moveEvent.clientX - dragStartXRef.current;
       dragDistanceRef.current = Math.abs(delta);
       railRef.current.scrollLeft = dragStartScrollRef.current - delta;
@@ -180,7 +192,7 @@ export function ProductRail({
       window.removeEventListener("pointercancel", onUp);
     }
 
-    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointermove", onMove, { passive: false });
     window.addEventListener("pointerup", onUp);
     window.addEventListener("pointercancel", onUp);
   }
