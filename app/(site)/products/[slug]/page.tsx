@@ -6,7 +6,7 @@ import { MaterialRepository } from "@/lib/repositories/material.repository";
 import { theme, pagePadX } from "@/lib/theme";
 import { ImagePlaceholder } from "@/components/site/ui";
 import { ProductDetailInteractive } from "@/components/site/product-detail-client";
-import { buildMetadata, productJsonLd } from "@/lib/seo";
+import { buildMetadata, productJsonLd, faqJsonLd } from "@/lib/seo";
 import { JsonLd } from "@/components/site/json-ld";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import { ProductLink } from "@/components/site/product-link";
@@ -19,6 +19,7 @@ import {
   PRODUCT_TYPE_IMAGES,
 } from "@/lib/product-types";
 import { PRODUCT_TYPE_SEO } from "@/lib/seo-keywords";
+import { PRODUCT_TYPE_CONTENT } from "@/lib/product-type-content";
 
 type PageProps = { params: Promise<{ slug: string }> };
 
@@ -50,9 +51,12 @@ export async function generateMetadata({
     // boilerplate ("<Name>, made to drawing."), never hand-authored copy —
     // the keyword-targeted sentence below takes priority over it. A real,
     // non-type catalogue product's shortDescription is left untouched.
-    const typeSeo = PRODUCT_TYPE_SEO[findProductTypeBySlug(product.slug)?.type.slug ?? ""];
+    const typeSlug = findProductTypeBySlug(product.slug)?.type.slug ?? "";
+    const typeSeo = PRODUCT_TYPE_SEO[typeSlug];
     return buildMetadata({
-      title: product.name,
+      // Only overrides the <title> tag — the on-page H1 stays product.name so
+      // it never drifts from breadcrumbs, nav or "<Name> in <City>" pages.
+      title: PRODUCT_TYPE_CONTENT[typeSlug]?.title ?? product.name,
       description:
         typeSeo ??
         product.shortDescription ??
@@ -66,7 +70,7 @@ export async function generateMetadata({
   const fallback = findProductTypeBySlug(slug);
   if (!fallback) return {};
   return buildMetadata({
-    title: fallback.type.name,
+    title: PRODUCT_TYPE_CONTENT[fallback.type.slug]?.title ?? fallback.type.name,
     description:
       PRODUCT_TYPE_SEO[fallback.type.slug] ??
       `Premium ${fallback.type.name} by By Devyora. Custom-made to your drawings with lasting quality for residential and commercial projects across India.`,
@@ -117,6 +121,72 @@ function TypeHeroImage({ typeSlug }: { typeSlug: string | undefined }) {
   );
 }
 
+/** The long-form description section — one or more paragraphs, hand-authored
+ * per type in lib/product-type-content.ts. Same treatment (border-top
+ * divider, 68ch measure) a real catalogue product's own `description` field
+ * already used, so a type-sample page gets identical styling whichever
+ * source supplies the text. */
+function TypeBodySection({ paragraphs }: { paragraphs: string[] }) {
+  if (paragraphs.length === 0) return null;
+  return (
+    <section
+      style={{
+        padding: "clamp(48px, 7vw, 88px) 0 0",
+        borderTop: `1px solid ${theme.color.border}`,
+        marginTop: "clamp(48px, 7vw, 88px)",
+      }}
+    >
+      {paragraphs.map((paragraph, i) => (
+        <p
+          key={i}
+          style={{
+            maxWidth: "68ch",
+            fontSize: 15,
+            lineHeight: 1.75,
+            color: "#4A4844",
+            margin: i === paragraphs.length - 1 ? 0 : "0 0 18px",
+          }}
+        >
+          {paragraph}
+        </p>
+      ))}
+    </section>
+  );
+}
+
+/** FAQ section for a product type, hand-authored in
+ * lib/product-type-content.ts — same card/border language as the
+ * Specification and Downloads sections above it. Emits matching FAQPage
+ * JSON-LD so the questions are eligible for a rich result in search. */
+function TypeFaqSection({ faqs, cta }: { faqs: { q: string; a: string }[]; cta: string }) {
+  if (faqs.length === 0) return null;
+  return (
+    <section style={{ padding: "clamp(40px, 6vw, 72px) 0 0" }}>
+      <JsonLd data={faqJsonLd(faqs.map((f) => ({ question: f.q, answer: f.a })))} />
+      <div
+        style={{
+          fontSize: 10,
+          letterSpacing: "0.3em",
+          textTransform: "uppercase",
+          color: theme.color.accent,
+          paddingBottom: 18,
+          borderBottom: `1px solid ${theme.color.ink}`,
+          marginBottom: 4,
+        }}
+      >
+        Frequently Asked Questions
+      </div>
+      {faqs.map((faq, i) => (
+        <div key={i} style={{ padding: "20px 0", borderBottom: `1px solid ${theme.color.border}` }}>
+          <div style={{ fontFamily: theme.font.serif, fontSize: 18, marginBottom: 8 }}>{faq.q}</div>
+          <div style={{ fontSize: 14, color: theme.color.muted, lineHeight: 1.6 }}>{faq.a}</div>
+        </div>
+      ))}
+      {cta && <p style={{ margin: "20px 0 0", fontSize: 13, color: theme.color.accent }}>{cta}</p>}
+    </section>
+  );
+}
+
 export default async function ProductDetailPage({ params }: PageProps) {
   const { slug } = await params;
   const product = await ProductRepository.findBySlug(slug);
@@ -132,6 +202,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
 
     const material = await MaterialRepository.findBySlug(fallback.materialSlug);
     const materialName = material?.name ?? titleCaseFromSlug(fallback.materialSlug);
+    const fallbackTypeContent = PRODUCT_TYPE_CONTENT[fallback.type.slug];
 
     return (
       <main
@@ -174,6 +245,9 @@ export default async function ProductDetailPage({ params }: PageProps) {
 
         <TypeHeroImage typeSlug={fallback.type.slug} />
 
+        <TypeBodySection paragraphs={fallbackTypeContent?.body ?? []} />
+        <TypeFaqSection faqs={fallbackTypeContent?.faqs ?? []} cta={fallbackTypeContent?.cta ?? ""} />
+
         <RequirementForm
           eyebrow={`${fallback.type.name} By Devyora`}
           description={`Share your drawing, reference image, dimensions or project requirement with By Devyora to discuss ${fallback.type.name}.`}
@@ -205,6 +279,12 @@ export default async function ProductDetailPage({ params }: PageProps) {
   // is only generic seed boilerplate, so the keyword-targeted sentence takes
   // priority over it here too, for a real (non-type) product's authored text.
   const typeSeo = typeSlug ? PRODUCT_TYPE_SEO[typeSlug] : undefined;
+  // Same priority-over-generic-seed-boilerplate reasoning as typeSeo above,
+  // for the long-form description section further down: a type-sample's
+  // `description` is itself only generic placeholder text, never
+  // hand-authored copy, so the real paragraphs take priority when present.
+  const typeContent = typeSlug ? PRODUCT_TYPE_CONTENT[typeSlug] : undefined;
+  const bodyParagraphs = typeContent?.body ?? (product.description ? [product.description] : []);
   const galleryImages =
     product.images.length > 0
       ? product.images.map((img) => ({
@@ -303,26 +383,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
         }))}
       />
 
-      {product.description && (
-        <section
-          style={{
-            padding: "clamp(48px, 7vw, 88px) 0 0",
-            borderTop: `1px solid ${theme.color.border}`,
-            marginTop: "clamp(48px, 7vw, 88px)",
-          }}
-        >
-          <p
-            style={{
-              maxWidth: "68ch",
-              fontSize: 15,
-              lineHeight: 1.75,
-              color: "#4A4844",
-            }}
-          >
-            {product.description}
-          </p>
-        </section>
-      )}
+      <TypeBodySection paragraphs={bodyParagraphs} />
 
       {product.specifications.length > 0 && (
         <section style={{ padding: "clamp(40px, 6vw, 72px) 0 0" }}>
@@ -407,6 +468,8 @@ export default async function ProductDetailPage({ params }: PageProps) {
           ))}
         </section>
       )}
+
+      <TypeFaqSection faqs={typeContent?.faqs ?? []} cta={typeContent?.cta ?? ""} />
 
       <RequirementForm
         eyebrow={`${product.name} By Devyora`}
