@@ -17,8 +17,8 @@ export function SiteFooter() {
       <Image
         src="/images/logo.png"
         alt="By Devyora"
-        width={653}
-        height={112}
+        width={786}
+        height={229}
         style={{ height: 34, width: "auto" }}
       />
       <span>

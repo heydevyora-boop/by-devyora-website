@@ -56,8 +56,8 @@ export async function SiteHeader() {
         <Image
           src="/images/logo.png"
           alt="By Devyora"
-          width={653}
-          height={112}
+          width={786}
+          height={229}
           priority
           style={{ height: 40, width: "auto" }}
         />
