@@ -257,13 +257,12 @@ export const PRODUCT_TYPE_CONTENT: Record<string, ProductTypeContent> = {
   "frp-props": {
     title: "FRP Props: Lightweight Decorative Elements",
     body: [
-      "By Devyora manufactures FRP props in-house — lightweight decorative or supporting elements used in interiors, exhibitions, events, retail displays and architectural feature work. FRP allows complex three-dimensional shapes at very low weight, so props are easy to transport, position and install.",
-      "Fully custom designs are standard: shape, size, surface finish and colour are made to your concept or drawing. We supply single feature pieces for retail or interior projects as well as bulk quantities for events and commercial fit-outs. Share design reference, key dimensions and quantity for a quotation. Call or WhatsApp +91 6356 535 315.",
+      "By Devyora manufactures FRP props in-house for use across India. These are lightweight decorative or supporting elements used in interiors, exhibitions, events, retail displays and architectural feature work where complex form and low weight are both required. FRP allows complex three-dimensional shapes at very low weight, so props are easy to transport, position and install compared with timber, plaster or concrete alternatives that would require heavier handling and stronger support structures. Fully custom designs are standard. Shape, size, surface finish and colour are made to your concept or drawing so that the prop matches the overall design language of the space or event. We supply single feature pieces for retail or interior projects as well as bulk quantities for events, exhibitions and commercial fit-outs. Temporary and permanent installation specifications can both be accommodated depending on the resin system and finish selected for the application. Share design reference, key dimensions and quantity for a quotation. Call or WhatsApp +91 6356 535 315 to discuss FRP props.",
     ],
     faqs: [
-      { q: "What are FRP props used for?", a: "Interiors, events, exhibitions and architectural feature work." },
+      { q: "What are FRP props used for?", a: "Interiors, events, exhibitions, retail displays and architectural feature work." },
       { q: "Custom designs possible?", a: "Yes. Shape, size and finish are fully customisable." },
-      { q: "Retail and commercial both?", a: "Yes. We handle both." },
+      { q: "Retail and commercial both?", a: "Yes. We handle both single pieces and bulk orders." },
     ],
     cta: "Call or WhatsApp +91 6356 535 315 to discuss FRP props.",
   },
@@ -305,9 +304,7 @@ export const PRODUCT_TYPE_CONTENT: Record<string, ProductTypeContent> = {
   "grc-brackets": {
     title: "GRC Brackets and Corbels: Types and Use",
     body: [
-      "By Devyora manufactures GRC brackets (also known as corbels or consoles) in-house and supplies them pan-India for residential and commercial elevations. These projecting decorative blocks sit under balconies, cornices, chajjas, sunshades, pergola beams and window heads, adding depth and classical or contemporary character to the facade.",
-      "We cast scroll consoles, stepped corbels and plain geometric blocks. Projection, height, profile and spacing are made to your drawing. Brackets can be supplied in a single size or as a graded set for a continuous run. GRC brackets are treated as non-structural decorative elements unless your structural engineer specifically designs them for load. In load-bearing cases, engineered steel fixing is planned separately from the GRC piece.",
-      "We handle both small villa orders and long commercial facade runs. Production includes custom moulds, GRC casting, curing and finishing. For a quotation, share the number of brackets, required projection and height, a reference photo or profile, and the element they will sit under. Installation is available through our team for most projects across India. Call or WhatsApp +91 6356 535 315.",
+      "By Devyora manufactures GRC brackets, also known as corbels or consoles, in-house and supplies them pan-India for residential and commercial elevations. These projecting decorative blocks sit under balconies, cornices, chajjas, sunshades, pergola beams and window heads, adding depth and classical or contemporary character to the facade. We cast scroll consoles, stepped corbels and plain geometric blocks. Projection, height, profile and spacing are made to your drawing. Brackets can be supplied in a single size or as a graded set for a continuous run. GRC brackets are treated as non-structural decorative elements unless your structural engineer specifically designs them for load. In load-bearing cases, engineered steel fixing is planned separately from the GRC piece itself. We handle both small villa orders and long commercial facade runs. Production includes custom moulds, GRC casting, curing and finishing. For a quotation, share the number of brackets, required projection and height, a reference photo or profile, and the element they will sit under. Installation is available through our team for most projects across India. Call or WhatsApp +91 6356 535 315.",
     ],
     faqs: [
       { q: "Do GRC brackets carry the balcony load?", a: "No. The slab or frame carries the load. Brackets are decorative unless engineered otherwise." },
@@ -357,6 +354,18 @@ export const PRODUCT_TYPE_CONTENT: Record<string, ProductTypeContent> = {
       { q: "Can the pattern be fully custom?", a: "Yes. Customisation is our specialty. Send a drawing or reference image." },
     ],
     cta: "Call or WhatsApp +91 6356 535 315 to discuss GRC jali.",
+  },
+  "grc-planters": {
+    title: "GRC Planters: Sizes and Finishes",
+    body: [
+      "By Devyora manufactures GRC planters in-house and supplies them pan-India for hotel lobbies, residential terraces, podium gardens, driveways and entrance courts. GRC planters offer the visual presence of large architectural containers at a lower weight than solid concrete, with full freedom of shape and surface finish. We cast round, square, rectangular trough and tapered forms, plain or with relief detail, in custom diameters, heights and finishes. Drainage holes can be provided according to the planting scheme. For tall planters in exposed or windy locations we advise on anchoring. Always verify the filled weight against the structural capacity of the slab or terrace before placement. We fulfil single retail orders for private homes as well as bulk quantities for hotels, townships and commercial landscapes. Production from mould to finished piece is fully in-house. For a quotation, share the required diameter and height, quantity, drainage preference, finish and the location where the planters will stand. Call or WhatsApp +91 6356 535 315.",
+    ],
+    faqs: [
+      { q: "Do GRC planters have drainage holes?", a: "We provide them as needed based on plant and location." },
+      { q: "Do you supply across India?", a: "Yes. Manufactured in-house and supplied pan-India for retail and commercial orders." },
+      { q: "Can sizes be customised?", a: "Yes. Diameter, height, shape and finish are fully customisable." },
+    ],
+    cta: "Call or WhatsApp +91 6356 535 315 to discuss GRC planters.",
   },
   "grc-pillars": {
     title: "GRC Pillars and Columns for Entrances",
@@ -848,11 +857,10 @@ export const PRODUCT_TYPE_CONTENT: Record<string, ProductTypeContent> = {
   "uhpc-wall-panels": {
     title: "UHPC Wall Panels for Premium Facades",
     body: [
-      "By Devyora manufactures UHPC (Ultra-High Performance Concrete) wall panels in-house and supplies them pan-India for premium facade and feature-wall applications. UHPC provides higher compressive and flexural strength, improved durability and a finer, more refined surface finish than standard GRC. It is the material of choice when the project demands superior performance and appearance.",
-      "Panels can be produced relatively thin while remaining strong, which is advantageous for large-format facade modules and elegant detailing. We work on selective high-end residential features as well as full commercial facade packages. Share wall area, desired finish, performance requirements and location for a quotation. Call or WhatsApp +91 6356 535 315.",
+      "By Devyora manufactures UHPC wall panels in-house and supplies them pan-India for premium facade and feature-wall applications on residential and commercial buildings. UHPC provides higher compressive and flexural strength, improved durability and a finer, more refined surface finish than standard GRC. It is specified when the project demands superior performance together with an elegant appearance that remains stable over decades of exposure to weather and pollution. Panels can be produced relatively thin while remaining strong, which is advantageous for large-format facade modules and precise detailing on commercial and institutional buildings. We work on selective high-end residential features as well as full commercial and institutional facade packages. Production is controlled in-house from mix design through casting, curing and finishing under one roof. Share wall area, desired finish, performance requirements and project location for a quotation. Both retail feature applications and larger commercial quantities are accepted. Call or WhatsApp +91 6356 535 315 to discuss UHPC wall panels for your project in detail.",
     ],
     faqs: [
-      { q: "Advantage of UHPC over GRC?", a: "Higher strength, better durability and finer surface finish." },
+      { q: "Advantage of UHPC over GRC?", a: "Higher strength, better durability and a finer surface finish." },
       { q: "Pan-India manufacture and supply?", a: "Yes. In-house production, supply across India for retail and commercial." },
       { q: "Large thin panels possible?", a: "Yes. UHPC allows thin yet strong panels." },
     ],
@@ -920,8 +928,7 @@ export const PRODUCT_TYPE_CONTENT: Record<string, ProductTypeContent> = {
   "wpc-pergolas": {
     title: "WPC Pergolas: Durable Outdoor Structures",
     body: [
-      "By Devyora manufactures WPC (Wood Plastic Composite) pergolas and supplies them pan-India. WPC combines the visual warmth of wood with strong resistance to termites, moisture, fungal attack and weathering, making it well suited to outdoor and semi-outdoor structures in Indian climates.",
-      "Custom sizes and configurations are designed for private gardens, hotel landscapes and commercial outdoor spaces. Maintenance is significantly lower than natural timber. We accept both individual retail orders and larger commercial project quantities. Share your design intent, key dimensions and site conditions for a quotation. Call or WhatsApp +91 6356 535 315.",
+      "By Devyora manufactures WPC pergolas and supplies them pan-India for residential gardens and commercial outdoor spaces. WPC combines the visual warmth of wood with strong resistance to termites, moisture, fungal attack and weathering, making it well suited to outdoor and semi-outdoor structures in Indian climates where untreated timber deteriorates quickly under sun and rain. Custom sizes and configurations are designed for private gardens, hotel landscapes and commercial outdoor spaces so that the structure fits the site and the design intent of the landscape architect or owner. Maintenance is significantly lower than natural timber, which reduces long-term cost and effort for property owners and facility managers. We accept both individual retail orders and larger commercial project quantities across India. Share your design intent, key dimensions and site conditions for a quotation. Our team can advise on fixings and detailing appropriate to local wind and rain exposure. Call or WhatsApp +91 6356 535 315 to discuss WPC pergolas for your project in detail.",
     ],
     faqs: [
       { q: "Advantage of WPC pergolas?", a: "Wood look with composite durability — resistant to termites, moisture and weathering." },

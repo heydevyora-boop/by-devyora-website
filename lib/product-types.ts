@@ -30,6 +30,7 @@ export const PRODUCT_TYPES: Record<string, ProductType[]> = {
     { name: "GRC Window", slug: "grc-window" },
     { name: "GRC Jharokha", slug: "grc-jharokha" },
     { name: "GRC Borders", slug: "grc-borders" },
+    { name: "GRC Planters", slug: "grc-planters" },
   ],
   frp: [
     { name: "FRP Pillars", slug: "frp-pillars" },

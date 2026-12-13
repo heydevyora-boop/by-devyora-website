@@ -103,6 +103,7 @@ export const PRODUCT_TYPE_SEO: Record<string, string> = {
   "grc-capitals": "GRC column capitals manufactured By Devyora in Corinthian, Ionic, Doric and custom styles. Made to size. Supply across India.",
   "grc-brackets": "Decorative GRC brackets and corbels for balconies, cornices and chajjas. Custom profiles. Manufactured and supplied across India By Devyora.",
   "grc-jali": "GRC jali screens for facades, boundary walls and balconies. Custom patterns. Manufactured in-house By Devyora. Supply and installation across India.",
+  "grc-planters": "GRC planters for gardens, terraces and lobbies. Custom sizes and finishes. Manufactured in-house By Devyora. Supply across India.",
   "grc-cornices": "GRC cornices, mouldings, bands and window surrounds for facades. Custom profiles. Manufactured and supplied across India By Devyora.",
 
   "frp-pillars": "FRP pillars and column covers manufactured in-house By Devyora. Lightweight. Custom styles. Supply across India.",

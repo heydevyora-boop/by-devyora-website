@@ -189,6 +189,16 @@ export const JOURNAL_PRODUCTS: JournalProduct[] = [
     ...typeImage("grc", "GRC", "grc-borders"),
     href: productHref("grc-borders"),
   },
+  {
+    slug: "grc-planters",
+    category: "grc",
+    name: "GRC Planters",
+    title: "GRC Planters – Lightweight Architectural Containers",
+    description:
+      "GRC Planters offer the visual presence of large architectural containers at a lower weight than solid concrete, in custom shapes and finishes By Devyora.",
+    ...typeImage("grc", "GRC", "grc-planters"),
+    href: productHref("grc-planters"),
+  },
 
   // ───────────────────────── FRP ─────────────────────────
   {
