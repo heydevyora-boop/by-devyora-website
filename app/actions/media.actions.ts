@@ -68,6 +68,14 @@ export async function deleteAssetAction(id: string): Promise<ActionState> {
     const asset = await MediaRepository.findById(id);
     if (!asset) return { ok: false, error: "Asset not found." };
 
+    const usage = await MediaRepository.findUsage(asset.url);
+    if (usage.length > 0) {
+      return {
+        ok: false,
+        error: `Still used in ${usage.length} place(s): ${usage.map((u) => u.label).join("; ")}. Remove it from those first, or use "Replace everywhere" to swap it for another image before deleting.`,
+      };
+    }
+
     await deleteFromCloudinary(asset.publicId, asset.resourceType.toLowerCase() as "image" | "video" | "raw");
     await MediaRepository.delete(id);
     revalidatePath("/admin/media");
@@ -75,5 +83,40 @@ export async function deleteAssetAction(id: string): Promise<ActionState> {
   } catch (err) {
     console.error("deleteAssetAction failed:", err);
     return { ok: false, error: "Could not delete asset." };
+  }
+}
+
+export async function searchAssetsAction(query: string): Promise<ActionState<Awaited<ReturnType<typeof MediaRepository.findPaginated>>["items"]>> {
+  await requirePermission(PERMISSIONS.MEDIA_MANAGE);
+  const result = await MediaRepository.findPaginated({ q: query, page: 1, perPage: 8, resourceType: undefined, missingAltOnly: undefined });
+  return { ok: true, data: result.items };
+}
+
+export async function checkAssetUsageAction(id: string): Promise<ActionState<{ label: string; link?: string }[]>> {
+  await requirePermission(PERMISSIONS.MEDIA_MANAGE);
+  const asset = await MediaRepository.findById(id);
+  if (!asset) return { ok: false, error: "Asset not found." };
+  const usage = await MediaRepository.findUsage(asset.url);
+  return { ok: true, data: usage };
+}
+
+/**
+ * Swaps `fromId`'s URL for `toId`'s everywhere it's referenced across the
+ * site — the original asset's own Cloudinary file and Asset row are left
+ * alone (no original is deleted here; delete it separately afterward once
+ * you've confirmed the swap looks right).
+ */
+export async function replaceAssetEverywhereAction(fromId: string, toId: string): Promise<ActionState<{ updated: number }>> {
+  await requirePermission(PERMISSIONS.MEDIA_MANAGE);
+  if (fromId === toId) return { ok: false, error: "Pick a different image to replace it with." };
+  const [from, to] = await Promise.all([MediaRepository.findById(fromId), MediaRepository.findById(toId)]);
+  if (!from || !to) return { ok: false, error: "Asset not found." };
+  try {
+    const updated = await MediaRepository.replaceUrlEverywhere(from.url, to.url);
+    revalidatePath("/", "layout");
+    return { ok: true, data: { updated } };
+  } catch (err) {
+    console.error("replaceAssetEverywhereAction failed:", err);
+    return { ok: false, error: "Could not replace the image." };
   }
 }
