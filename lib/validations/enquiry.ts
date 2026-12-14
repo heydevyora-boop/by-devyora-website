@@ -19,6 +19,19 @@ export const createEnquirySchema = z.object({
   source: z.string().max(60).default("website"),
 });
 
+/** The short "Bring your drawing to life" form on every material/product page. */
+export const createRequirementSchema = z.object({
+  name: z.string().min(1, "Name is required").max(160),
+  email: z.string().email("Enter a valid email address"),
+  phone: z
+    .string()
+    .min(6, "Enter a valid phone number")
+    .max(20)
+    .regex(/^[0-9+\-()\s]+$/, "Enter a valid phone number"),
+  requirements: z.string().min(1, "Please tell us about your project").max(4000),
+  source: z.string().max(120).default("website"),
+});
+
 export const updateEnquiryStatusSchema = z.object({
   id: z.string().cuid(),
   status: enquiryStatusSchema,
@@ -45,6 +58,7 @@ export const enquiryListQuerySchema = z.object({
 });
 
 export type CreateEnquiryInput = z.infer<typeof createEnquirySchema>;
+export type CreateRequirementInput = z.infer<typeof createRequirementSchema>;
 export type UpdateEnquiryStatusInput = z.infer<typeof updateEnquiryStatusSchema>;
 export type AssignEnquiryInput = z.infer<typeof assignEnquirySchema>;
 export type AddFollowUpNoteInput = z.infer<typeof addFollowUpNoteSchema>;

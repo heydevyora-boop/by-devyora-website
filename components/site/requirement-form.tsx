@@ -1,4 +1,8 @@
+"use client";
+
+import { useActionState } from "react";
 import { theme } from "@/lib/theme";
+import { submitRequirement } from "@/app/actions/requirement.actions";
 
 /**
  * The "Bring your drawing to life" enquiry form.
@@ -7,6 +11,11 @@ import { theme } from "@/lib/theme";
  * every product page (/products/[slug]) — the fields, styling and submit
  * target are identical everywhere on purpose. Only the eyebrow and the
  * sentence under the heading change, so each page can name what it's about.
+ *
+ * Submitting saves the enquiry to the same table the admin CRM reads and
+ * emails info@devyora.com (see app/actions/requirement.actions.ts) — the
+ * `eyebrow` text (e.g. "GRC Pillars By Devyora" / "GRC Pillars in Bhopal")
+ * is sent along as the `source` so the team knows which page it came from.
  *
  * `idPrefix` keeps the label/input id pairs unique per page.
  */
@@ -19,6 +28,8 @@ export function RequirementForm({
   description: string;
   idPrefix: string;
 }) {
+  const [state, formAction, isPending] = useActionState(submitRequirement, null);
+
   const fieldWrapper = {
     borderTop: "1px solid rgba(255,255,255,0.25)",
   } as const;
@@ -106,15 +117,38 @@ export function RequirementForm({
 
       {/* REQUIREMENT FORM */}
 
+      {state?.ok ? (
+        <div
+          style={{
+            border: "1px solid rgba(255,255,255,0.25)",
+            padding: "clamp(28px, 4vw, 44px)",
+          }}
+        >
+          <h3
+            style={{
+              fontFamily: theme.font.serif,
+              fontWeight: 400,
+              fontSize: 26,
+              margin: "0 0 10px",
+            }}
+          >
+            Thank you
+          </h3>
+          <p style={{ fontSize: 14, lineHeight: 1.7, color: "rgba(255,255,255,0.68)", margin: 0 }}>
+            Your requirement has been received — our team will be in touch shortly.
+          </p>
+        </div>
+      ) : (
       <form
-        action="/contact"
-        method="GET"
+        action={formAction}
         style={{
           display: "flex",
           flexDirection: "column",
           width: "100%",
         }}
       >
+        <input type="hidden" name="source" value={eyebrow} />
+
         {/* NAME */}
 
         <div style={fieldWrapper}>
@@ -193,6 +227,10 @@ export function RequirementForm({
 
         {/* SUBMIT */}
 
+        {state && !state.ok && (
+          <p style={{ color: "#E8A4A0", fontSize: 12, paddingTop: 18, margin: 0 }}>{state.error}</p>
+        )}
+
         <div
           style={{
             display: "flex",
@@ -202,6 +240,7 @@ export function RequirementForm({
         >
           <button
             type="submit"
+            disabled={isPending}
             style={{
               border: "none",
               background: "#FFFFFF",
@@ -210,14 +249,16 @@ export function RequirementForm({
               fontSize: 10,
               letterSpacing: "0.18em",
               textTransform: "uppercase",
-              cursor: "pointer",
+              cursor: isPending ? "default" : "pointer",
+              opacity: isPending ? 0.6 : 1,
               fontFamily: "inherit",
             }}
           >
-            Submit Requirement →
+            {isPending ? "Submitting…" : "Submit Requirement →"}
           </button>
         </div>
       </form>
+      )}
     </section>
   );
 }
