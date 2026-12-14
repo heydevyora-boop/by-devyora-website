@@ -5,6 +5,7 @@ import { requirePermission, PERMISSIONS } from "@/lib/permissions";
 import { signUpload, deleteFromCloudinary } from "@/lib/cloudinary";
 import { confirmUploadSchema, updateAssetAltSchema } from "@/lib/validations/media";
 import { MediaRepository } from "@/lib/repositories/media.repository";
+import { logActivity } from "@/lib/activity-log";
 import type { ActionState } from "./enquiry.actions";
 
 /**
@@ -63,7 +64,7 @@ export async function updateAssetAltAction(input: unknown): Promise<ActionState>
 }
 
 export async function deleteAssetAction(id: string): Promise<ActionState> {
-  await requirePermission(PERMISSIONS.MEDIA_MANAGE);
+  const session = await requirePermission(PERMISSIONS.MEDIA_MANAGE);
   try {
     const asset = await MediaRepository.findById(id);
     if (!asset) return { ok: false, error: "Asset not found." };
@@ -79,6 +80,7 @@ export async function deleteAssetAction(id: string): Promise<ActionState> {
     await deleteFromCloudinary(asset.publicId, asset.resourceType.toLowerCase() as "image" | "video" | "raw");
     await MediaRepository.delete(id);
     revalidatePath("/admin/media");
+    await logActivity({ actorId: session.user.id, actorName: session.user.name ?? session.user.email ?? "Unknown", action: "asset.delete", entityType: "Asset", entityId: id, summary: `Deleted media asset "${asset.name}"` });
     return { ok: true, data: null };
   } catch (err) {
     console.error("deleteAssetAction failed:", err);
@@ -107,13 +109,14 @@ export async function checkAssetUsageAction(id: string): Promise<ActionState<{ l
  * you've confirmed the swap looks right).
  */
 export async function replaceAssetEverywhereAction(fromId: string, toId: string): Promise<ActionState<{ updated: number }>> {
-  await requirePermission(PERMISSIONS.MEDIA_MANAGE);
+  const session = await requirePermission(PERMISSIONS.MEDIA_MANAGE);
   if (fromId === toId) return { ok: false, error: "Pick a different image to replace it with." };
   const [from, to] = await Promise.all([MediaRepository.findById(fromId), MediaRepository.findById(toId)]);
   if (!from || !to) return { ok: false, error: "Asset not found." };
   try {
     const updated = await MediaRepository.replaceUrlEverywhere(from.url, to.url);
     revalidatePath("/", "layout");
+    await logActivity({ actorId: session.user.id, actorName: session.user.name ?? session.user.email ?? "Unknown", action: "asset.replaceEverywhere", entityType: "Asset", entityId: toId, summary: `Replaced "${from.name}" with "${to.name}" across ${updated} reference(s)` });
     return { ok: true, data: { updated } };
   } catch (err) {
     console.error("replaceAssetEverywhereAction failed:", err);

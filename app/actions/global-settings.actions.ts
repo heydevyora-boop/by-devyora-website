@@ -4,10 +4,11 @@ import { revalidatePath } from "next/cache";
 import { requirePermission, PERMISSIONS } from "@/lib/permissions";
 import { updateGlobalSettingsSchema } from "@/lib/validations/global-settings";
 import { GlobalSettingsRepository } from "@/lib/repositories/global-settings.repository";
+import { logActivity } from "@/lib/activity-log";
 import type { ActionState } from "./enquiry.actions";
 
 export async function updateGlobalSettingsAction(input: unknown): Promise<ActionState<{ id: string }>> {
-  await requirePermission(PERMISSIONS.GLOBAL_SETTINGS_MANAGE);
+  const session = await requirePermission(PERMISSIONS.GLOBAL_SETTINGS_MANAGE);
   const parsed = updateGlobalSettingsSchema.safeParse(input);
   if (!parsed.success) {
     return {
@@ -23,6 +24,7 @@ export async function updateGlobalSettingsAction(input: unknown): Promise<Action
     // public tree rather than guessing which paths render them.
     revalidatePath("/", "layout");
     revalidatePath("/admin/contact-settings");
+    await logActivity({ actorId: session.user.id, actorName: session.user.name ?? session.user.email ?? "Unknown", action: "globalSettings.update", entityType: "GlobalSettings", entityId: settings.id, summary: "Updated global contact settings" });
     return { ok: true, data: { id: settings.id } };
   } catch (err) {
     console.error("updateGlobalSettingsAction failed:", err);

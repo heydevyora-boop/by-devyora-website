@@ -1,9 +1,10 @@
 "use server";
 
 import { AuthError } from "next-auth";
-import { signIn } from "@/lib/auth";
+import { signIn, auth } from "@/lib/auth";
 import { loginSchema } from "@/lib/validations/auth";
 import { isLoginRateLimited, recordLoginAttempt, clearLoginAttempts } from "@/lib/admin/rate-limit";
+import { logActivity } from "@/lib/activity-log";
 import type { ActionState } from "./enquiry.actions";
 
 /**
@@ -44,6 +45,10 @@ export async function loginAction(
       redirect: false,
     });
     clearLoginAttempts(rateLimitKey);
+    const session = await auth();
+    if (session?.user) {
+      await logActivity({ actorId: session.user.id, actorName: session.user.name ?? session.user.email ?? parsed.data.email, action: "auth.login", entityType: "User", entityId: session.user.id, summary: `${session.user.name ?? parsed.data.email} signed in` });
+    }
     return { ok: true, data: { redirectTo: "/admin" } };
   } catch (err) {
     if (err instanceof AuthError) {
@@ -62,6 +67,10 @@ export async function loginAction(
 }
 
 export async function logoutAction() {
+  const session = await auth();
+  if (session?.user) {
+    await logActivity({ actorId: session.user.id, actorName: session.user.name ?? session.user.email ?? "Unknown", action: "auth.logout", entityType: "User", entityId: session.user.id, summary: `${session.user.name ?? session.user.email} signed out` });
+  }
   const { signOut } = await import("@/lib/auth");
   await signOut({ redirectTo: "/login" });
 }

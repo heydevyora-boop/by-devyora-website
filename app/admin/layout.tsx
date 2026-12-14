@@ -31,6 +31,7 @@ const NAV = [
   // Placeholder.
   { href: "/admin/settings", label: "Global Website Settings", built: true, show: () => true },
   { href: "/admin/users", label: "Users", built: false, show: (role: string) => hasPermission(role as never, PERMISSIONS.USER_MANAGE) },
+  { href: "/admin/activity", label: "Activity Log", built: true, show: (role: string) => hasPermission(role as never, PERMISSIONS.ACTIVITY_LOG_VIEW) },
 ];
 
 export const metadata = {

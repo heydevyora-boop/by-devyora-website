@@ -11,6 +11,7 @@ import {
 } from "@/lib/validations/blog";
 import { BlogRepository, BlogCategoryRepository, TagRepository } from "@/lib/repositories/blog.repository";
 import { friendlyUniqueConstraintError } from "@/lib/prisma-errors";
+import { logActivity } from "@/lib/activity-log";
 import type { ActionState } from "./enquiry.actions";
 
 // ---------------------------------------------------------------------------
@@ -29,6 +30,7 @@ export async function createBlogPostAction(input: unknown): Promise<ActionState<
   try {
     const post = await BlogRepository.create(parsed.data);
     revalidatePath("/journal");
+    await logActivity({ actorId: session.user.id, actorName: session.user.name ?? session.user.email ?? "Unknown", action: "blogPost.create", entityType: "BlogPost", entityId: post.id, summary: `Created journal post "${post.title}" (${post.slug})` });
     return { ok: true, data: { id: post.id } };
   } catch (err) {
     console.error("createBlogPostAction failed:", err);
@@ -37,7 +39,7 @@ export async function createBlogPostAction(input: unknown): Promise<ActionState<
 }
 
 export async function updateBlogPostAction(input: unknown): Promise<ActionState<{ id: string }>> {
-  await requirePermission(PERMISSIONS.BLOG_UPDATE);
+  const session = await requirePermission(PERMISSIONS.BLOG_UPDATE);
   const parsed = updateBlogPostSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, error: "Invalid input", fieldErrors: parsed.error.flatten().fieldErrors as Record<string, string[]> };
@@ -46,6 +48,7 @@ export async function updateBlogPostAction(input: unknown): Promise<ActionState<
     const post = await BlogRepository.update(parsed.data);
     revalidatePath("/journal");
     revalidatePath(`/journal/${post.slug}`);
+    await logActivity({ actorId: session.user.id, actorName: session.user.name ?? session.user.email ?? "Unknown", action: "blogPost.update", entityType: "BlogPost", entityId: post.id, summary: `Updated journal post "${post.title}" (${post.slug})` });
     return { ok: true, data: { id: post.id } };
   } catch (err) {
     console.error("updateBlogPostAction failed:", err);
@@ -54,10 +57,11 @@ export async function updateBlogPostAction(input: unknown): Promise<ActionState<
 }
 
 export async function publishBlogPostAction(id: string, published: boolean): Promise<ActionState> {
-  await requirePermission(PERMISSIONS.BLOG_PUBLISH);
+  const session = await requirePermission(PERMISSIONS.BLOG_PUBLISH);
   try {
-    await BlogRepository.update({ id, published, publishedAt: published ? new Date() : undefined });
+    const post = await BlogRepository.update({ id, published, publishedAt: published ? new Date() : undefined });
     revalidatePath("/journal");
+    await logActivity({ actorId: session.user.id, actorName: session.user.name ?? session.user.email ?? "Unknown", action: "blogPost.publish", entityType: "BlogPost", entityId: id, summary: `${published ? "Published" : "Unpublished"} journal post "${post.title}" (${post.slug})` });
     return { ok: true, data: null };
   } catch (err) {
     console.error("publishBlogPostAction failed:", err);
@@ -66,10 +70,11 @@ export async function publishBlogPostAction(id: string, published: boolean): Pro
 }
 
 export async function deleteBlogPostAction(id: string): Promise<ActionState> {
-  await requirePermission(PERMISSIONS.BLOG_DELETE);
+  const session = await requirePermission(PERMISSIONS.BLOG_DELETE);
   try {
-    await BlogRepository.delete(id);
+    const post = await BlogRepository.delete(id);
     revalidatePath("/journal");
+    await logActivity({ actorId: session.user.id, actorName: session.user.name ?? session.user.email ?? "Unknown", action: "blogPost.delete", entityType: "BlogPost", entityId: id, summary: `Deleted journal post "${post.title}" (${post.slug})` });
     return { ok: true, data: null };
   } catch (err) {
     console.error("deleteBlogPostAction failed:", err);
@@ -82,7 +87,7 @@ export async function deleteBlogPostAction(id: string): Promise<ActionState> {
 // ---------------------------------------------------------------------------
 
 export async function createBlogCategoryAction(input: unknown): Promise<ActionState<{ id: string }>> {
-  await requirePermission(PERMISSIONS.BLOG_UPDATE);
+  const session = await requirePermission(PERMISSIONS.BLOG_UPDATE);
   const parsed = createBlogCategorySchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, error: "Invalid input", fieldErrors: parsed.error.flatten().fieldErrors as Record<string, string[]> };
@@ -90,6 +95,7 @@ export async function createBlogCategoryAction(input: unknown): Promise<ActionSt
   try {
     const category = await BlogCategoryRepository.create(parsed.data);
     revalidatePath("/admin/blog/categories");
+    await logActivity({ actorId: session.user.id, actorName: session.user.name ?? session.user.email ?? "Unknown", action: "blogCategory.create", entityType: "BlogCategory", entityId: category.id, summary: `Created journal category "${category.name}"` });
     return { ok: true, data: { id: category.id } };
   } catch (err) {
     console.error("createBlogCategoryAction failed:", err);
@@ -98,7 +104,7 @@ export async function createBlogCategoryAction(input: unknown): Promise<ActionSt
 }
 
 export async function updateBlogCategoryAction(input: unknown): Promise<ActionState<{ id: string }>> {
-  await requirePermission(PERMISSIONS.BLOG_UPDATE);
+  const session = await requirePermission(PERMISSIONS.BLOG_UPDATE);
   const parsed = updateBlogCategorySchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, error: "Invalid input", fieldErrors: parsed.error.flatten().fieldErrors as Record<string, string[]> };
@@ -106,6 +112,7 @@ export async function updateBlogCategoryAction(input: unknown): Promise<ActionSt
   try {
     const category = await BlogCategoryRepository.update(parsed.data);
     revalidatePath("/admin/blog/categories");
+    await logActivity({ actorId: session.user.id, actorName: session.user.name ?? session.user.email ?? "Unknown", action: "blogCategory.update", entityType: "BlogCategory", entityId: category.id, summary: `Updated journal category "${category.name}"` });
     return { ok: true, data: { id: category.id } };
   } catch (err) {
     console.error("updateBlogCategoryAction failed:", err);
@@ -114,10 +121,11 @@ export async function updateBlogCategoryAction(input: unknown): Promise<ActionSt
 }
 
 export async function deleteBlogCategoryAction(id: string): Promise<ActionState> {
-  await requirePermission(PERMISSIONS.BLOG_UPDATE);
+  const session = await requirePermission(PERMISSIONS.BLOG_UPDATE);
   try {
-    await BlogCategoryRepository.delete(id);
+    const category = await BlogCategoryRepository.delete(id);
     revalidatePath("/admin/blog/categories");
+    await logActivity({ actorId: session.user.id, actorName: session.user.name ?? session.user.email ?? "Unknown", action: "blogCategory.delete", entityType: "BlogCategory", entityId: id, summary: `Deleted journal category "${category.name}"` });
     return { ok: true, data: null };
   } catch (err) {
     console.error("deleteBlogCategoryAction failed:", err);
@@ -130,7 +138,7 @@ export async function deleteBlogCategoryAction(id: string): Promise<ActionState>
 // ---------------------------------------------------------------------------
 
 export async function createTagAction(input: unknown): Promise<ActionState<{ id: string }>> {
-  await requirePermission(PERMISSIONS.BLOG_UPDATE);
+  const session = await requirePermission(PERMISSIONS.BLOG_UPDATE);
   const parsed = createTagSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, error: "Invalid input", fieldErrors: parsed.error.flatten().fieldErrors as Record<string, string[]> };
@@ -138,6 +146,7 @@ export async function createTagAction(input: unknown): Promise<ActionState<{ id:
   try {
     const tag = await TagRepository.create(parsed.data);
     revalidatePath("/admin/blog/tags");
+    await logActivity({ actorId: session.user.id, actorName: session.user.name ?? session.user.email ?? "Unknown", action: "tag.create", entityType: "Tag", entityId: tag.id, summary: `Created tag "${tag.name}"` });
     return { ok: true, data: { id: tag.id } };
   } catch (err) {
     console.error("createTagAction failed:", err);
@@ -146,10 +155,11 @@ export async function createTagAction(input: unknown): Promise<ActionState<{ id:
 }
 
 export async function deleteTagAction(id: string): Promise<ActionState> {
-  await requirePermission(PERMISSIONS.BLOG_UPDATE);
+  const session = await requirePermission(PERMISSIONS.BLOG_UPDATE);
   try {
-    await TagRepository.delete(id);
+    const tag = await TagRepository.delete(id);
     revalidatePath("/admin/blog/tags");
+    await logActivity({ actorId: session.user.id, actorName: session.user.name ?? session.user.email ?? "Unknown", action: "tag.delete", entityType: "Tag", entityId: id, summary: `Deleted tag "${tag.name}"` });
     return { ok: true, data: null };
   } catch (err) {
     console.error("deleteTagAction failed:", err);

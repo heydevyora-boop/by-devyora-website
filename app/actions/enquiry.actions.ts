@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createEnquirySchema, updateEnquiryStatusSchema, assignEnquirySchema, addFollowUpNoteSchema } from "@/lib/validations/enquiry";
 import { EnquiryRepository } from "@/lib/repositories/enquiry.repository";
 import { requirePermission, PERMISSIONS, UnauthorizedError, ForbiddenError } from "@/lib/permissions";
+import { logActivity } from "@/lib/activity-log";
 
 export type ActionState<T = unknown> =
   | { ok: true; data: T }
@@ -54,8 +55,9 @@ export async function submitEnquiry(
 
 /** Admin: update an enquiry's CRM status (NEW → CONTACTED → QUALIFIED → PROPOSAL_SENT → WON/LOST). */
 export async function updateEnquiryStatusAction(input: unknown): Promise<ActionState> {
+  let session;
   try {
-    await requirePermission(PERMISSIONS.ENQUIRY_MANAGE);
+    session = await requirePermission(PERMISSIONS.ENQUIRY_MANAGE);
   } catch (err) {
     return toActionState(err, "Could not update enquiry.");
   }
@@ -65,8 +67,9 @@ export async function updateEnquiryStatusAction(input: unknown): Promise<ActionS
     return { ok: false, error: "Invalid input", fieldErrors: parsed.error.flatten().fieldErrors as Record<string, string[]> };
   }
   try {
-    await EnquiryRepository.updateStatus(parsed.data);
+    const enquiry = await EnquiryRepository.updateStatus(parsed.data);
     revalidatePath("/admin/enquiries");
+    await logActivity({ actorId: session.user.id, actorName: session.user.name ?? session.user.email ?? "Unknown", action: "enquiry.status", entityType: "Enquiry", entityId: enquiry.id, summary: `Set enquiry from ${enquiry.firstName} ${enquiry.lastName} to ${enquiry.status}` });
     return { ok: true, data: null };
   } catch (err) {
     console.error("updateEnquiryStatusAction failed:", err);
@@ -76,8 +79,9 @@ export async function updateEnquiryStatusAction(input: unknown): Promise<ActionS
 
 /** Admin: assign (or unassign, with assignedToId: null) an enquiry to a salesperson. */
 export async function assignEnquiryAction(input: unknown): Promise<ActionState> {
+  let session;
   try {
-    await requirePermission(PERMISSIONS.ENQUIRY_MANAGE);
+    session = await requirePermission(PERMISSIONS.ENQUIRY_MANAGE);
   } catch (err) {
     return toActionState(err, "Could not assign enquiry.");
   }
@@ -87,9 +91,10 @@ export async function assignEnquiryAction(input: unknown): Promise<ActionState> 
     return { ok: false, error: "Invalid input", fieldErrors: parsed.error.flatten().fieldErrors as Record<string, string[]> };
   }
   try {
-    await EnquiryRepository.assign(parsed.data);
+    const enquiry = await EnquiryRepository.assign(parsed.data);
     revalidatePath("/admin/enquiries");
     revalidatePath(`/admin/enquiries/${parsed.data.id}`);
+    await logActivity({ actorId: session.user.id, actorName: session.user.name ?? session.user.email ?? "Unknown", action: "enquiry.assign", entityType: "Enquiry", entityId: enquiry.id, summary: `${parsed.data.assignedToId ? "Assigned" : "Unassigned"} enquiry from ${enquiry.firstName} ${enquiry.lastName}` });
     return { ok: true, data: null };
   } catch (err) {
     console.error("assignEnquiryAction failed:", err);
@@ -121,14 +126,16 @@ export async function addFollowUpNoteAction(input: unknown): Promise<ActionState
 }
 
 export async function deleteEnquiryAction(id: string): Promise<ActionState> {
+  let session;
   try {
-    await requirePermission(PERMISSIONS.ENQUIRY_MANAGE);
+    session = await requirePermission(PERMISSIONS.ENQUIRY_MANAGE);
   } catch (err) {
     return toActionState(err, "Could not delete enquiry.");
   }
   try {
-    await EnquiryRepository.delete(id);
+    const enquiry = await EnquiryRepository.delete(id);
     revalidatePath("/admin/enquiries");
+    await logActivity({ actorId: session.user.id, actorName: session.user.name ?? session.user.email ?? "Unknown", action: "enquiry.delete", entityType: "Enquiry", entityId: id, summary: `Deleted enquiry from ${enquiry.firstName} ${enquiry.lastName}` });
     return { ok: true, data: null };
   } catch (err) {
     console.error("deleteEnquiryAction failed:", err);

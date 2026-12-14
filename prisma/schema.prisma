@@ -87,10 +87,34 @@ model User {
   assignedEnquiries Enquiry[]     @relation("EnquiryAssignee")
   enquiryNotes      EnquiryNote[] @relation("EnquiryNoteAuthor")
 
+  activityLogs ActivityLog[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@map("users")
+}
+
+// Audit trail for admin-panel writes (Part 18). Logging never blocks the
+// write it records — lib/activity-log.ts swallows its own errors — so this
+// table can be empty or behind without that meaning anything else broke.
+// actorName is captured at write time (not just actorId) so a log entry
+// still reads sensibly after a user account is deleted.
+model ActivityLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actorName  String
+  action     String
+  entityType String
+  entityId   String?
+  summary    String   @db.Text
+  createdAt  DateTime @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([entityType, entityId])
+  @@map("activity_logs")
 }
 
 model Account {

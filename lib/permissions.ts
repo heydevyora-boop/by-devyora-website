@@ -47,6 +47,8 @@ export const PERMISSIONS = {
   ABOUT_MANAGE: "about:manage",
 
   REVIEW_MANAGE: "review:manage",
+
+  ACTIVITY_LOG_VIEW: "activity-log:view",
 } as const;
 
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
