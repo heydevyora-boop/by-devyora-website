@@ -42,6 +42,9 @@ export const PERMISSIONS = {
   GLOBAL_SETTINGS_MANAGE: "global-settings:manage",
 
   NAVIGATION_MANAGE: "navigation:manage",
+
+  MANUFACTURING_MANAGE: "manufacturing:manage",
+  ABOUT_MANAGE: "about:manage",
 } as const;
 
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
@@ -56,6 +59,8 @@ const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     PERMISSIONS.BLOG_UPDATE,
     PERMISSIONS.MEDIA_MANAGE,
     PERMISSIONS.ENQUIRY_VIEW,
+    PERMISSIONS.MANUFACTURING_MANAGE,
+    PERMISSIONS.ABOUT_MANAGE,
   ],
   ADMIN: Object.values(PERMISSIONS),
 };

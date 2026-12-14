@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import type { CreateBranchInput, UpdateBranchInput } from "@/lib/validations/branch";
+import type { UpdateManufacturingContentInput } from "@/lib/validations/manufacturing";
 
 export class BranchRepository {
   static async findAll() {
@@ -35,5 +36,19 @@ export class ManufacturingRepository {
 
   static async findCertifications() {
     return prisma.certification.findMany({ orderBy: { order: "asc" } });
+  }
+
+  // Replaces the full content of all three lists atomically, in one
+  // transaction, so an admin never ends up with a half-saved page if one
+  // part of the save fails.
+  static async replaceAll(data: UpdateManufacturingContentInput) {
+    await prisma.$transaction([
+      prisma.manufacturingStep.deleteMany({}),
+      prisma.manufacturingStep.createMany({ data: data.steps }),
+      prisma.facilityStat.deleteMany({}),
+      prisma.facilityStat.createMany({ data: data.stats }),
+      prisma.certification.deleteMany({}),
+      prisma.certification.createMany({ data: data.certifications }),
+    ]);
   }
 }

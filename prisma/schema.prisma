@@ -674,3 +674,50 @@ model GlobalSetting {
 
   @@map("global_settings")
 }
+
+// ----------------------------------------------------------------------------
+// ABOUT PAGE CONTENT — powers the public /about page (hero intro, values,
+// timeline, leadership). Edited from /admin/about. The "where we work"
+// region list on that page is deliberately NOT here: it's drawn from
+// SERVICE_STATES (lib/data/service-cities.ts), the same canonical India-only
+// city list every product/material page uses, so it stays in sync rather
+// than becoming free-text that could invent or drop cities.
+// ----------------------------------------------------------------------------
+
+model AboutIntro {
+  id          String @id @default("default")
+  heading     String @db.Text
+  description String @db.Text
+
+  updatedAt DateTime @updatedAt
+
+  @@map("about_intro")
+}
+
+model AboutValue {
+  id          String @id @default(cuid())
+  title       String
+  description String @db.Text
+  order       Int    @default(0)
+
+  @@map("about_values")
+}
+
+model AboutTimelineEntry {
+  id    String @id @default(cuid())
+  year  String
+  event String @db.Text
+  order Int    @default(0)
+
+  @@map("about_timeline_entries")
+}
+
+model AboutLeader {
+  id    String @id @default(cuid())
+  name  String
+  role  String
+  bio   String @db.Text
+  order Int    @default(0)
+
+  @@map("about_leaders")
+}

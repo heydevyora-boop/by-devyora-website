@@ -26,8 +26,8 @@ const NAV = [
   { href: "/admin/downloads", label: "Downloads", built: true, show: (role: string) => hasPermission(role as never, PERMISSIONS.DOWNLOAD_MANAGE) },
   { href: "/admin/enquiries", label: "Enquiries", built: true, show: (role: string) => hasPermission(role as never, PERMISSIONS.ENQUIRY_VIEW) },
   { href: "/admin/branches", label: "Branches", built: true, show: (role: string) => hasPermission(role as never, PERMISSIONS.BRANCH_MANAGE) },
-  // Placeholder.
-  { href: "/admin/about", label: "About Us & Manufacturing", built: true, show: () => true },
+  { href: "/admin/about", label: "About Us", built: true, show: (role: string) => hasPermission(role as never, PERMISSIONS.ABOUT_MANAGE) },
+  { href: "/admin/manufacturing", label: "Manufacturing", built: true, show: (role: string) => hasPermission(role as never, PERMISSIONS.MANUFACTURING_MANAGE) },
   { href: "/admin/contact-settings", label: "Global Contact Settings", built: true, show: (role: string) => hasPermission(role as never, PERMISSIONS.GLOBAL_SETTINGS_MANAGE) },
   // Placeholder.
   { href: "/admin/settings", label: "Global Website Settings", built: true, show: () => true },
