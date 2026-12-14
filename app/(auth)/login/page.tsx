@@ -3,6 +3,10 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { LoginForm } from "./login-form";
 
+export const metadata = {
+  robots: { index: false, follow: false },
+};
+
 export default async function LoginPage() {
   const session = await auth();
   if (session?.user) redirect("/admin");

@@ -3,6 +3,7 @@
 import { AuthError } from "next-auth";
 import { signIn } from "@/lib/auth";
 import { loginSchema } from "@/lib/validations/auth";
+import { isLoginRateLimited, recordLoginAttempt, clearLoginAttempts } from "@/lib/admin/rate-limit";
 import type { ActionState } from "./enquiry.actions";
 
 /**
@@ -28,15 +29,25 @@ export async function loginAction(
     };
   }
 
+  // Keyed by the attempted email, not the caller's IP — this is a Server
+  // Action (no request object to read an IP from here) and the goal is
+  // slowing down repeated guesses against one account either way.
+  const rateLimitKey = parsed.data.email.toLowerCase();
+  if (isLoginRateLimited(rateLimitKey)) {
+    return { ok: false, error: "Too many attempts. Please wait a few minutes and try again." };
+  }
+
   try {
     await signIn("credentials", {
       email: parsed.data.email,
       password: parsed.data.password,
       redirect: false,
     });
+    clearLoginAttempts(rateLimitKey);
     return { ok: true, data: { redirectTo: "/admin" } };
   } catch (err) {
     if (err instanceof AuthError) {
+      recordLoginAttempt(rateLimitKey);
       switch (err.type) {
         case "CredentialsSignin":
           return { ok: false, error: "Incorrect email or password." };

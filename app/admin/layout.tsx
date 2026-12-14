@@ -9,17 +9,36 @@ import { logoutAction } from "@/app/actions/auth.actions";
 // don't ship links that 404. Flip to true as each is built.
 const NAV = [
   { href: "/admin", label: "Dashboard", built: true, show: () => true },
+  // Placeholder — see components/admin/admin-coming-soon.tsx. Phase 1 is
+  // foundation/security only; this module's screens aren't built yet.
+  { href: "/admin/pages", label: "Website Pages & CMS", built: true, show: () => true },
   { href: "/admin/materials", label: "Materials", built: true, show: (role: string) => hasPermission(role as never, PERMISSIONS.MATERIAL_UPDATE) },
   { href: "/admin/categories", label: "Categories", built: true, show: (role: string) => hasPermission(role as never, PERMISSIONS.CATEGORY_MANAGE) },
   { href: "/admin/products", label: "Products", built: true, show: (role: string) => hasPermission(role as never, PERMISSIONS.PRODUCT_UPDATE) },
   { href: "/admin/media", label: "Media library", built: true, show: (role: string) => hasPermission(role as never, PERMISSIONS.MEDIA_MANAGE) },
+  // Placeholder.
+  { href: "/admin/navigation", label: "Navigation Management", built: true, show: () => true },
+  // Placeholder.
+  { href: "/admin/reviews", label: "Reviews Management", built: true, show: () => true },
   { href: "/admin/projects", label: "Projects", built: false, show: (role: string) => hasPermission(role as never, PERMISSIONS.PROJECT_UPDATE) },
-  { href: "/admin/blog", label: "Blog", built: true, show: (role: string) => hasPermission(role as never, PERMISSIONS.BLOG_UPDATE) },
+  // Same module/route as before (BlogPost model powers the public /journal
+  // article pages) — label updated to match how the site refers to it now.
+  { href: "/admin/blog", label: "Journal Management", built: true, show: (role: string) => hasPermission(role as never, PERMISSIONS.BLOG_UPDATE) },
   { href: "/admin/downloads", label: "Downloads", built: true, show: (role: string) => hasPermission(role as never, PERMISSIONS.DOWNLOAD_MANAGE) },
   { href: "/admin/enquiries", label: "Enquiries", built: true, show: (role: string) => hasPermission(role as never, PERMISSIONS.ENQUIRY_VIEW) },
   { href: "/admin/branches", label: "Branches", built: true, show: (role: string) => hasPermission(role as never, PERMISSIONS.BRANCH_MANAGE) },
+  // Placeholder.
+  { href: "/admin/about", label: "About Us & Manufacturing", built: true, show: () => true },
+  // Placeholder.
+  { href: "/admin/contact-settings", label: "Global Contact Settings", built: true, show: () => true },
+  // Placeholder.
+  { href: "/admin/settings", label: "Global Website Settings", built: true, show: () => true },
   { href: "/admin/users", label: "Users", built: false, show: (role: string) => hasPermission(role as never, PERMISSIONS.USER_MANAGE) },
 ];
+
+export const metadata = {
+  robots: { index: false, follow: false },
+};
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   // Middleware already blocks unauthenticated access to /admin/*, but every

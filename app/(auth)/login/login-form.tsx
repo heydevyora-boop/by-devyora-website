@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import { loginAction } from "@/app/actions/auth.actions";
@@ -20,6 +20,7 @@ export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [state, formAction, isPending] = useActionState(loginAction, null);
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
     if (state?.ok) {
@@ -48,20 +49,50 @@ export function LoginForm() {
       </div>
 
       <div>
-        <input
-          name="password"
-          type="password"
-          placeholder="Password"
-          autoComplete="current-password"
-          required
-          style={inputStyle}
-        />
+        <div style={{ position: "relative" }}>
+          <input
+            name="password"
+            type={showPassword ? "text" : "password"}
+            placeholder="Password"
+            autoComplete="current-password"
+            required
+            style={{ ...inputStyle, paddingRight: 56 }}
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword((v) => !v)}
+            aria-label={showPassword ? "Hide password" : "Show password"}
+            style={{
+              position: "absolute",
+              right: 14,
+              top: "50%",
+              transform: "translateY(-50%)",
+              background: "none",
+              border: 0,
+              padding: 0,
+              fontSize: 11,
+              letterSpacing: "0.08em",
+              textTransform: "uppercase",
+              color: "#6B6862",
+              cursor: "pointer",
+            }}
+          >
+            {showPassword ? "Hide" : "Show"}
+          </button>
+        </div>
         {state && !state.ok && state.fieldErrors?.password && (
           <p style={{ color: "#B3261E", fontSize: 12, marginTop: 6 }}>
             {state.fieldErrors.password[0]}
           </p>
         )}
       </div>
+
+      <a
+        href="mailto:info@devyora.com?subject=Studio%20admin%20password%20reset"
+        style={{ fontSize: 12, color: "#8C6A45", alignSelf: "flex-end", marginTop: -8 }}
+      >
+        Forgot password?
+      </a>
 
       {state && !state.ok && !state.fieldErrors && (
         <p style={{ color: "#B3261E", fontSize: 13 }}>{state.error}</p>
