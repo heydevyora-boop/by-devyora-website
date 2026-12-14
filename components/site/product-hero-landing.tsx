@@ -8,6 +8,7 @@ import { PRODUCT_HERO_CONTENT } from "@/lib/product-hero-content";
 import { MobileEnquiryModalProvider, MobileEnquiryPencilButton } from "@/components/site/mobile-enquiry-modal";
 import { HeroEnquiryForm } from "@/components/site/hero-enquiry-form";
 import { OptionThreeMobileExtras } from "@/components/site/option-three-mobile-extras";
+import { ReviewRepository } from "@/lib/repositories/review.repository";
 
 /**
  * Visual, conversion-focused hero + enquiry-form landing section used in
@@ -73,13 +74,18 @@ const STATS = [
   { icon: MapPinned, value: "Pan-India", label: "Delivery & Installation" },
 ];
 
-const TESTIMONIAL = {
+// Shown whenever no admin-entered review (Reviews Management, /admin/reviews)
+// is assigned to this material yet. Exported so other pages that render
+// <OptionThreeMobileExtras> directly (without going through this component)
+// can resolve the same fallback.
+export const TESTIMONIAL_FALLBACK = {
   quote:
     "By Devyora's craftsmanship and attention to detail brought our design vision to life — exactly to specification, delivered on time.",
   attribution: "Project Architect, Residential Development",
+  rating: 5,
 };
 
-export function ProductHeroLanding({
+export async function ProductHeroLanding({
   typeSlug,
   typeName,
   materialSlug,
@@ -106,6 +112,8 @@ export function ProductHeroLanding({
   const copy = PRODUCT_HERO_CONTENT[typeSlug];
   const formId = `${idPrefix}-start-project`;
   const heroFormSource = `${typeName} — Quick Enquiry`;
+  const review = await ReviewRepository.findForMaterial(materialSlug);
+  const testimonial = review ? { quote: review.text, attribution: review.customerName, rating: review.rating } : TESTIMONIAL_FALLBACK;
 
   const cardChromeStyle: React.CSSProperties = {
     background: theme.color.bg,
@@ -303,7 +311,7 @@ export function ProductHeroLanding({
           </div>
           <div>
             <div style={{ display: "flex", gap: 2, marginBottom: 7 }} aria-hidden>
-              {Array.from({ length: 5 }).map((_, i) => (
+              {Array.from({ length: testimonial.rating }).map((_, i) => (
                 <Star key={i} size={13} fill={theme.color.accent} color={theme.color.accent} />
               ))}
             </div>
@@ -318,7 +326,7 @@ export function ProductHeroLanding({
                 maxWidth: "52ch",
               }}
             >
-              “{TESTIMONIAL.quote}”
+              “{testimonial.quote}”
             </p>
             <div
               style={{
@@ -328,7 +336,7 @@ export function ProductHeroLanding({
                 color: theme.color.accent,
               }}
             >
-              — {TESTIMONIAL.attribution}
+              — {testimonial.attribution}
             </div>
           </div>
         </div>
@@ -415,7 +423,7 @@ export function ProductHeroLanding({
             </div>
           )}
 
-          <OptionThreeMobileExtras idPrefix={idPrefix} heroFormSource={heroFormSource} imagePresent={Boolean(image)} />
+          <OptionThreeMobileExtras idPrefix={idPrefix} heroFormSource={heroFormSource} imagePresent={Boolean(image)} testimonial={testimonial} />
         </MobileEnquiryModalProvider>
       </div>
     </>

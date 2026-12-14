@@ -195,6 +195,7 @@ model Material {
   images       MaterialImage[]
   products     Product[]
   projects     ProjectMaterial[]
+  reviews      Review[]              @relation("ReviewMaterials")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -720,4 +721,44 @@ model AboutLeader {
   order Int    @default(0)
 
   @@map("about_leaders")
+}
+
+// ----------------------------------------------------------------------------
+// REVIEWS — manually-entered or CSV-imported customer testimonials. `source`
+// is purely an internal record of where the text came from (it never
+// unlocks Google branding or a verified badge on the public site — we have
+// no real Google review integration, so the public pages never claim one).
+// A review can be pinned to the homepage and/or to specific material
+// category pages via `materials`; with neither selected it's saved but not
+// shown anywhere yet.
+// ----------------------------------------------------------------------------
+
+enum ReviewSource {
+  WEBSITE_TESTIMONIAL
+  GOOGLE
+  OTHER
+}
+
+enum ReviewStatus {
+  PUBLISHED
+  HIDDEN
+}
+
+model Review {
+  id             String       @id @default(cuid())
+  customerName   String
+  text           String       @db.Text
+  rating         Int          @default(5)
+  reviewDate     DateTime
+  source         ReviewSource @default(WEBSITE_TESTIMONIAL)
+  status         ReviewStatus @default(PUBLISHED)
+  showOnHomepage Boolean      @default(false)
+  order          Int          @default(0)
+
+  materials Material[] @relation("ReviewMaterials")
+
+  createdAt DateTime @default(now())
+
+  @@index([status])
+  @@map("reviews")
 }

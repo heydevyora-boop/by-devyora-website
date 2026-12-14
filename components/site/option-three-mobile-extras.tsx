@@ -16,9 +16,11 @@ import { HeroEnquiryForm } from "@/components/site/hero-enquiry-form";
  * see product-detail-client.tsx and app/(site)/products/[slug]/page.tsx's
  * TypeHeroImage for where that button is attached for non-GRC/FRP pages.
  *
- * No real Google rating/review integration exists — this shows the same
- * honest, non-fabricated testimonial (stars + quote + role attribution,
- * no numeric score, no Google branding) used everywhere else on the site.
+ * The testimonial shown here comes from Reviews Management (/admin/reviews)
+ * when an admin has assigned a published review to this page's material;
+ * otherwise `testimonial` is the caller's own honest fallback copy. There is
+ * no real Google rating/review integration — the star count reflects
+ * `testimonial.rating`, never a fabricated or Google-branded score.
  */
 
 const STATS = [
@@ -27,20 +29,16 @@ const STATS = [
   { icon: MapPinned, value: "Pan-India", label: "Delivery & Installation" },
 ];
 
-const TESTIMONIAL = {
-  quote:
-    "By Devyora's craftsmanship and attention to detail brought our design vision to life — exactly to specification, delivered on time.",
-  attribution: "Project Architect, Residential Development",
-};
-
 export function OptionThreeMobileExtras({
   idPrefix,
   heroFormSource,
   imagePresent = true,
+  testimonial,
 }: {
   idPrefix: string;
   heroFormSource: string;
   imagePresent?: boolean;
+  testimonial: { quote: string; attribution: string; rating: number };
 }) {
   return (
     <div className="hero-option3-mobile-wrap">
@@ -92,7 +90,7 @@ export function OptionThreeMobileExtras({
       {/* REVIEWS */}
       <div style={{ padding: "0 20px 28px", textAlign: "center" }}>
         <div style={{ display: "flex", justifyContent: "center", gap: 2, marginBottom: 10 }} aria-hidden>
-          {Array.from({ length: 5 }).map((_, i) => (
+          {Array.from({ length: testimonial.rating }).map((_, i) => (
             <Star key={i} size={15} fill={theme.color.accent} color={theme.color.accent} />
           ))}
         </div>
@@ -107,10 +105,10 @@ export function OptionThreeMobileExtras({
             maxWidth: "36ch",
           }}
         >
-          “{TESTIMONIAL.quote}”
+          “{testimonial.quote}”
         </p>
         <div style={{ fontSize: 10, letterSpacing: "0.1em", textTransform: "uppercase", color: theme.color.accent }}>
-          — {TESTIMONIAL.attribution}
+          — {testimonial.attribution}
         </div>
       </div>
 

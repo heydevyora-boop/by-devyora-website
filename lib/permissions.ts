@@ -45,6 +45,8 @@ export const PERMISSIONS = {
 
   MANUFACTURING_MANAGE: "manufacturing:manage",
   ABOUT_MANAGE: "about:manage",
+
+  REVIEW_MANAGE: "review:manage",
 } as const;
 
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
@@ -61,6 +63,7 @@ const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     PERMISSIONS.ENQUIRY_VIEW,
     PERMISSIONS.MANUFACTURING_MANAGE,
     PERMISSIONS.ABOUT_MANAGE,
+    PERMISSIONS.REVIEW_MANAGE,
   ],
   ADMIN: Object.values(PERMISSIONS),
 };

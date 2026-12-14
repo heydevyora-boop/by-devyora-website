@@ -14,6 +14,7 @@ import { RequirementForm } from "@/components/site/requirement-form";
 import { ProductHeroLanding } from "@/components/site/product-hero-landing";
 import { CityCoverage } from "@/components/site/city-coverage";
 import { OptionThreeMobileExtras, MobileEnquiryModalProvider, MobileEnquiryPencilButton } from "@/components/site/option-three-mobile-extras";
+import { TESTIMONIAL_FALLBACK } from "@/components/site/product-hero-landing";
 import {
   ALL_PRODUCT_TYPE_SLUGS,
   findProductTypeBySlug,
@@ -23,6 +24,7 @@ import {
 import { PRODUCT_TYPE_SEO } from "@/lib/seo-keywords";
 import { PRODUCT_TYPE_CONTENT } from "@/lib/product-type-content";
 import { GlobalSettingsRepository, withLivePhone } from "@/lib/repositories/global-settings.repository";
+import { ReviewRepository } from "@/lib/repositories/review.repository";
 
 type PageProps = { params: Promise<{ slug: string }> };
 
@@ -219,6 +221,10 @@ export default async function ProductDetailPage({ params }: PageProps) {
     const material = await MaterialRepository.findBySlug(fallback.materialSlug);
     const materialName = material?.name ?? titleCaseFromSlug(fallback.materialSlug);
     const fallbackTypeContent = PRODUCT_TYPE_CONTENT[fallback.type.slug];
+    const fallbackReview = await ReviewRepository.findForMaterial(fallback.materialSlug);
+    const fallbackTestimonial = fallbackReview
+      ? { quote: fallbackReview.text, attribution: fallbackReview.customerName, rating: fallbackReview.rating }
+      : TESTIMONIAL_FALLBACK;
 
     return (
       <main
@@ -275,6 +281,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
               idPrefix={slug}
               heroFormSource={`${fallback.type.name} — Quick Enquiry`}
               imagePresent={Boolean(PRODUCT_TYPE_IMAGES[fallback.type.slug])}
+              testimonial={fallbackTestimonial}
             />
           </MobileEnquiryModalProvider>
         )}
@@ -298,6 +305,10 @@ export default async function ProductDetailPage({ params }: PageProps) {
   }
 
   const related = await ProductRepository.findRelated(product, 4);
+  const productReview = await ReviewRepository.findForMaterial(product.material.slug);
+  const productTestimonial = productReview
+    ? { quote: productReview.text, attribution: productReview.customerName, rating: productReview.rating }
+    : TESTIMONIAL_FALLBACK;
 
   // Type-sample products are deliberately seeded with no images (see
   // prisma/seed.ts), so product.images is normally empty here. Previously
@@ -439,6 +450,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
             idPrefix={product.slug}
             heroFormSource={`${product.name} — Quick Enquiry`}
             imagePresent={galleryImages.length > 0}
+            testimonial={productTestimonial}
           />
         </MobileEnquiryModalProvider>
       )}

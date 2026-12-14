@@ -17,8 +17,7 @@ const NAV = [
   { href: "/admin/products", label: "Products", built: true, show: (role: string) => hasPermission(role as never, PERMISSIONS.PRODUCT_UPDATE) },
   { href: "/admin/media", label: "Media library", built: true, show: (role: string) => hasPermission(role as never, PERMISSIONS.MEDIA_MANAGE) },
   { href: "/admin/navigation", label: "Navigation Management", built: true, show: (role: string) => hasPermission(role as never, PERMISSIONS.NAVIGATION_MANAGE) },
-  // Placeholder.
-  { href: "/admin/reviews", label: "Reviews Management", built: true, show: () => true },
+  { href: "/admin/reviews", label: "Reviews Management", built: true, show: (role: string) => hasPermission(role as never, PERMISSIONS.REVIEW_MANAGE) },
   { href: "/admin/projects", label: "Projects", built: false, show: (role: string) => hasPermission(role as never, PERMISSIONS.PROJECT_UPDATE) },
   // Same module/route as before (BlogPost model powers the public /journal
   // article pages) — label updated to match how the site refers to it now.
