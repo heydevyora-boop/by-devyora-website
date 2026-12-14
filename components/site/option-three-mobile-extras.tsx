@@ -50,7 +50,7 @@ export function OptionThreeMobileExtras({
           background: theme.color.bg,
           border: `1px solid ${theme.color.border}`,
           boxShadow: "0 16px 36px rgba(18,17,16,0.1)",
-          marginTop: imagePresent ? 16 : 24,
+          marginTop: imagePresent ? 8 : 24,
           marginBottom: 28,
           padding: "20px 8px",
           display: "flex",

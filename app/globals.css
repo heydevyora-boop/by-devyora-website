@@ -82,6 +82,14 @@ a {
   display: none;
 }
 
+/* Hover effect for the mobile/tablet Products menu's per-tile chevron
+   (components/site/mobile-nav.tsx) — darkens on hover/press so it reads as
+   interactive, same circular affordance the old rail's chevron had. */
+.mobile-nav-type-chevron:hover,
+.mobile-nav-type-chevron:active {
+  background: rgba(18, 17, 16, 0.8) !important;
+}
+
 @media (max-width: 860px) {
   .desktop-nav {
     display: none !important;
@@ -127,6 +135,24 @@ a {
 @media (max-width: 860px) {
   .grid-stack-tablet {
     grid-template-columns: 1fr !important;
+    /* The desktop column-gap (clamp 28-64px) becomes a ROW gap once stacked
+       to one column — a huge empty band between the hero image and
+       whatever comes after it (often an empty variant-info cell with no
+       content at all for a type-sample product), which is exactly the gap
+       the client flagged above the Option 3 trust block on mobile. */
+    gap: 16px !important;
+  }
+}
+
+/* Same "desktop-only spacing becomes an oversized mobile gap" fix for
+   TypeHeroImage's own bottom margin (clamp 40-72px, sized for the space
+   desktop needs before the body text below it) — tightened only on pages
+   that attach the Option 3 mobile trust/review/CTA block right after this
+   image, below 1024px, so it sits close under the photo per the client's
+   reference. Desktop is untouched since this only applies below 1024px. */
+@media (max-width: 1023px) {
+  .type-hero-margin-tight {
+    margin-bottom: 16px !important;
   }
 }
 

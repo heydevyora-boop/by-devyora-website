@@ -107,6 +107,7 @@ function TypeHeroImage({
 
   return (
     <div
+      className={withMobileEnquiry ? "type-hero-margin-tight" : undefined}
       style={{
         width: "100vw",
         marginLeft: "calc(50% - 50vw)",
