@@ -20,9 +20,18 @@ datasource db {
 // ENUMS
 // ----------------------------------------------------------------------------
 
+// Additive expansion for the 6-tier RBAC plan: ADMIN and EDITOR keep their
+// exact existing permission sets (see lib/permissions.ts) so no existing
+// account's access changes. The 4 new roles are assignable going forward
+// from /admin/users.
 enum Role {
+  SUPER_ADMIN
   ADMIN
+  CONTENT_MANAGER
+  PRODUCT_MANAGER
+  MARKETING_MANAGER
   EDITOR
+  VIEWER
 }
 
 enum ProjectType {
@@ -77,6 +86,7 @@ model User {
   role          Role      @default(EDITOR)
   image         String?
   emailVerified DateTime?
+  disabled      Boolean   @default(false)
 
   accounts Account[]
   sessions Session[]
@@ -88,6 +98,7 @@ model User {
   enquiryNotes      EnquiryNote[] @relation("EnquiryNoteAuthor")
 
   activityLogs ActivityLog[]
+  contentRevisions ContentRevision[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -695,6 +706,19 @@ model GlobalSetting {
   linkedinUrl     String?
   youtubeUrl      String?
 
+  // Global Website Settings (branding) — admin-managed values. These are
+  // stored and manageable from /admin/settings now; wiring them into the
+  // public site's rendered <title>/favicon/OG tags would require editing
+  // lib/seo.ts and app/layout.tsx, which are protected public files under
+  // the current admin-panel-only mandate, so that wiring is NOT done here —
+  // see the final report's "blocked" section.
+  siteName               String?
+  logoAssetUrl           String?
+  faviconAssetUrl        String?
+  defaultOgTitle         String?
+  defaultOgDescription   String? @db.Text
+  defaultOgImageUrl      String?
+
   updatedAt DateTime @updatedAt
 
   @@map("global_settings")
@@ -785,4 +809,151 @@ model Review {
 
   @@index([status])
   @@map("reviews")
+}
+
+// ----------------------------------------------------------------------------
+// CONTENT REVISIONS — generic snapshot-before-write versioning (Admin Panel
+// Priority 1). entityType + entityId identify the record this snapshot
+// belongs to; `data` holds a JSON object shaped exactly like that entity's
+// own update-schema input (see lib/revisions.ts), so a restore runs the
+// snapshot straight back through that schema and repository — the same
+// validated path every normal edit already takes, never a direct write
+// that bypasses it. A rollback itself creates a new revision (the
+// pre-rollback state), so history is never destroyed by restoring.
+// ----------------------------------------------------------------------------
+
+model ContentRevision {
+  id         String   @id @default(cuid())
+  entityType String
+  entityId   String
+  data       Json
+  actorId    String?
+  actorName  String
+  action     String   @default("update") // "update" | "rollback"
+  createdAt  DateTime @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([entityType, entityId, createdAt])
+  @@map("content_revisions")
+}
+
+// ----------------------------------------------------------------------------
+// REDIRECTS — admin-managed redirect records (Admin Panel Priority 4).
+// Storage and CRUD only: nothing here is read by middleware.ts or any
+// public route yet. Enforcing these live on the public site would require
+// editing middleware.ts (a protected public file widening its matcher to
+// every route) — see the final report's "blocked" section.
+// ----------------------------------------------------------------------------
+
+enum RedirectType {
+  PERMANENT // 301
+  TEMPORARY // 302
+}
+
+model Redirect {
+  id          String       @id @default(cuid())
+  source      String       @unique
+  destination String
+  type        RedirectType @default(PERMANENT)
+  enabled     Boolean      @default(true)
+  notes       String?      @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("redirects")
+}
+
+// ----------------------------------------------------------------------------
+// PAGE BUILDER — admin-side structured content storage (Admin Panel
+// Priority 5). A Page holds an ordered list of PageBlocks, each a typed
+// JSON payload. This is admin-authoring storage only: no public route
+// currently reads these models, so publishing a Page here does not yet
+// change anything a visitor sees — rendering it would mean adding new
+// public routes/components, which is new public surface area, not an edit
+// to protected existing files, but is still left undone pending explicit
+// approval. See the final report's "blocked" section.
+// ----------------------------------------------------------------------------
+
+enum PageStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum PageBlockType {
+  HEADING
+  RICH_TEXT
+  IMAGE
+  GALLERY
+  VIDEO
+  TWO_COLUMN
+  IMAGE_WITH_TEXT
+  PRODUCT_GRID
+  PROJECT_GRID
+  FAQ
+  CTA
+  FEATURE_SECTION
+  SPACER
+}
+
+model Page {
+  id          String     @id @default(cuid())
+  title       String
+  slug        String     @unique
+  template    String     @default("standard")
+  status      PageStatus @default(DRAFT)
+  seoTitle    String?
+  seoDescription String? @db.Text
+
+  blocks PageBlock[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@map("pages")
+}
+
+model PageBlock {
+  id     String        @id @default(cuid())
+  pageId String
+  type   PageBlockType
+  order  Int           @default(0)
+  data   Json
+
+  page Page @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@index([pageId, order])
+  @@map("page_blocks")
+}
+
+// ----------------------------------------------------------------------------
+// LOCATION CONTENT OVERRIDES — admin-managed shared/location-specific copy
+// for the material×application×location landing pages (Admin Panel
+// Priority 6). `locationSlug` null = the shared/default content for that
+// material+application across every location; a specific slug overrides
+// it for just that one place. This table is additive storage only — the
+// existing SERVICE_CITIES-driven page-generation files are untouched, and
+// nothing here is read by them yet, so saving an override here does not
+// change the live public page. See the final report's "blocked" section.
+// ----------------------------------------------------------------------------
+
+model LocationContentOverride {
+  id              String   @id @default(cuid())
+  materialSlug    String
+  applicationSlug String?
+  locationSlug    String?
+
+  title           String?
+  description     String?  @db.Text
+  seoTitle        String?
+  seoDescription  String?  @db.Text
+
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+
+  @@unique([materialSlug, applicationSlug, locationSlug])
+  @@map("location_content_overrides")
 }

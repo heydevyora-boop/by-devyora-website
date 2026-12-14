@@ -30,7 +30,10 @@ const NAV = [
   { href: "/admin/contact-settings", label: "Global Contact Settings", built: true, show: (role: string) => hasPermission(role as never, PERMISSIONS.GLOBAL_SETTINGS_MANAGE) },
   // Placeholder.
   { href: "/admin/settings", label: "Global Website Settings", built: true, show: () => true },
-  { href: "/admin/users", label: "Users", built: false, show: (role: string) => hasPermission(role as never, PERMISSIONS.USER_MANAGE) },
+  { href: "/admin/users", label: "Users", built: true, show: (role: string) => hasPermission(role as never, PERMISSIONS.USER_MANAGE) },
+  { href: "/admin/revisions", label: "Revision History", built: true, show: (role: string) => hasPermission(role as never, PERMISSIONS.REVISION_VIEW) },
+  { href: "/admin/redirects", label: "Redirect Management", built: true, show: (role: string) => hasPermission(role as never, PERMISSIONS.REDIRECT_MANAGE) },
+  { href: "/admin/location-content", label: "Location Page Content", built: true, show: (role: string) => hasPermission(role as never, PERMISSIONS.LOCATION_CONTENT_MANAGE) },
   { href: "/admin/activity", label: "Activity Log", built: true, show: (role: string) => hasPermission(role as never, PERMISSIONS.ACTIVITY_LOG_VIEW) },
 ];
 

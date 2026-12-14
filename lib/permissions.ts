@@ -49,11 +49,24 @@ export const PERMISSIONS = {
   REVIEW_MANAGE: "review:manage",
 
   ACTIVITY_LOG_VIEW: "activity-log:view",
+
+  REVISION_VIEW: "revision:view",
+  REVISION_ROLLBACK: "revision:rollback",
+
+  REDIRECT_MANAGE: "redirect:manage",
+
+  PAGE_MANAGE: "page:manage",
+
+  LOCATION_CONTENT_MANAGE: "location-content:manage",
 } as const;
 
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
 
-/** Role → permission set. ADMIN implicitly has everything EDITOR has, plus more. */
+/**
+ * Role → permission set. ADMIN and EDITOR are byte-for-byte unchanged from
+ * before the 6-tier RBAC expansion — every existing account keeps exactly
+ * the access it already had. The 4 new roles below are additive.
+ */
 const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
   EDITOR: [
     PERMISSIONS.PRODUCT_CREATE,
@@ -68,6 +81,56 @@ const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     PERMISSIONS.REVIEW_MANAGE,
   ],
   ADMIN: Object.values(PERMISSIONS),
+
+  // Owner-level — same full access as ADMIN. Kept as a distinct role (rather
+  // than merging into ADMIN) so the org can reserve it for the one true
+  // owner account while handing ADMIN out more freely.
+  SUPER_ADMIN: Object.values(PERMISSIONS),
+
+  CONTENT_MANAGER: [
+    PERMISSIONS.MEDIA_MANAGE,
+    PERMISSIONS.BLOG_CREATE,
+    PERMISSIONS.BLOG_UPDATE,
+    PERMISSIONS.BLOG_PUBLISH,
+    PERMISSIONS.BLOG_DELETE,
+    PERMISSIONS.ABOUT_MANAGE,
+    PERMISSIONS.MANUFACTURING_MANAGE,
+    PERMISSIONS.NAVIGATION_MANAGE,
+    PERMISSIONS.PAGE_MANAGE,
+    PERMISSIONS.DOWNLOAD_MANAGE,
+  ],
+
+  PRODUCT_MANAGER: [
+    PERMISSIONS.MATERIAL_CREATE,
+    PERMISSIONS.MATERIAL_UPDATE,
+    PERMISSIONS.MATERIAL_DELETE,
+    PERMISSIONS.CATEGORY_MANAGE,
+    PERMISSIONS.PRODUCT_CREATE,
+    PERMISSIONS.PRODUCT_UPDATE,
+    PERMISSIONS.PRODUCT_DELETE,
+    PERMISSIONS.PRODUCT_PUBLISH,
+    PERMISSIONS.VARIANT_MANAGE,
+    PERMISSIONS.PROJECT_CREATE,
+    PERMISSIONS.PROJECT_UPDATE,
+    PERMISSIONS.PROJECT_DELETE,
+    PERMISSIONS.MEDIA_MANAGE,
+    PERMISSIONS.LOCATION_CONTENT_MANAGE,
+  ],
+
+  MARKETING_MANAGER: [
+    PERMISSIONS.REVIEW_MANAGE,
+    PERMISSIONS.NAVIGATION_MANAGE,
+    PERMISSIONS.PAGE_MANAGE,
+    PERMISSIONS.LOCATION_CONTENT_MANAGE,
+    PERMISSIONS.REDIRECT_MANAGE,
+    PERMISSIONS.MEDIA_MANAGE,
+  ],
+
+  // Read-only by design: an empty permission set naturally blocks every
+  // mutating Server Action (hasPermission() returns false for anything),
+  // while still being able to open any /admin/* page, since read access to
+  // admin pages has never depended on role — only the mutations do.
+  VIEWER: [],
 };
 
 export function hasPermission(role: Role | undefined, permission: Permission): boolean {
