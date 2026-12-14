@@ -11,7 +11,7 @@ const NAV = [
   { href: "/admin", label: "Dashboard", built: true, show: () => true },
   // Placeholder — see components/admin/admin-coming-soon.tsx. Phase 1 is
   // foundation/security only; this module's screens aren't built yet.
-  { href: "/admin/pages", label: "Website Pages & CMS", built: true, show: () => true },
+  { href: "/admin/pages", label: "Website Pages & CMS", built: true, show: (role: string) => hasPermission(role as never, PERMISSIONS.PAGE_MANAGE) },
   { href: "/admin/materials", label: "Materials", built: true, show: (role: string) => hasPermission(role as never, PERMISSIONS.MATERIAL_UPDATE) },
   { href: "/admin/categories", label: "Categories", built: true, show: (role: string) => hasPermission(role as never, PERMISSIONS.CATEGORY_MANAGE) },
   { href: "/admin/products", label: "Products", built: true, show: (role: string) => hasPermission(role as never, PERMISSIONS.PRODUCT_UPDATE) },
@@ -29,7 +29,7 @@ const NAV = [
   { href: "/admin/manufacturing", label: "Manufacturing", built: true, show: (role: string) => hasPermission(role as never, PERMISSIONS.MANUFACTURING_MANAGE) },
   { href: "/admin/contact-settings", label: "Global Contact Settings", built: true, show: (role: string) => hasPermission(role as never, PERMISSIONS.GLOBAL_SETTINGS_MANAGE) },
   // Placeholder.
-  { href: "/admin/settings", label: "Global Website Settings", built: true, show: () => true },
+  { href: "/admin/settings", label: "Global Website Settings", built: true, show: (role: string) => hasPermission(role as never, PERMISSIONS.GLOBAL_SETTINGS_MANAGE) },
   { href: "/admin/users", label: "Users", built: true, show: (role: string) => hasPermission(role as never, PERMISSIONS.USER_MANAGE) },
   { href: "/admin/revisions", label: "Revision History", built: true, show: (role: string) => hasPermission(role as never, PERMISSIONS.REVISION_VIEW) },
   { href: "/admin/redirects", label: "Redirect Management", built: true, show: (role: string) => hasPermission(role as never, PERMISSIONS.REDIRECT_MANAGE) },

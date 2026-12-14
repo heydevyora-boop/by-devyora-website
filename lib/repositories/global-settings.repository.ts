@@ -2,6 +2,7 @@ import { cache } from "react";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { UpdateGlobalSettingsInput } from "@/lib/validations/global-settings";
+import type { UpdateBrandingInput } from "@/lib/validations/branding";
 
 const SETTINGS_ID = "default";
 
@@ -50,6 +51,33 @@ export class GlobalSettingsRepository {
       update: normalize(data),
     });
   }
+
+  /**
+   * Branding fields only (Priority 2 — Global Website Settings). Stored
+   * here, admin-manageable from /admin/settings, but NOT yet read by any
+   * public-facing file: wiring these into the rendered <title>/favicon/OG
+   * tags would mean editing lib/seo.ts and app/layout.tsx, which are
+   * protected public files under the current mandate. See the final
+   * report's "blocked" section.
+   */
+  static async updateBranding(data: UpdateBrandingInput) {
+    return prisma.globalSetting.upsert({
+      where: { id: SETTINGS_ID },
+      create: { id: SETTINGS_ID, ...FALLBACK_DEFAULTS, ...normalizeBranding(data) },
+      update: normalizeBranding(data),
+    });
+  }
+}
+
+function normalizeBranding(data: UpdateBrandingInput) {
+  return {
+    siteName: data.siteName || null,
+    logoAssetUrl: data.logoAssetUrl || null,
+    faviconAssetUrl: data.faviconAssetUrl || null,
+    defaultOgTitle: data.defaultOgTitle || null,
+    defaultOgDescription: data.defaultOgDescription || null,
+    defaultOgImageUrl: data.defaultOgImageUrl || null,
+  };
 }
 
 /**
