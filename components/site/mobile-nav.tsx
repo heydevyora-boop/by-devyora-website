@@ -8,6 +8,7 @@ import { usePageTransition } from "./page-transition";
 type NavItem = {
   href: string;
   label: string;
+  newTab?: boolean;
 };
 
 type ProductType = { name: string; slug: string };
@@ -388,23 +389,42 @@ export function MobileNav({
             View all products →
           </TransitionLink>
 
-          {nav.map((item) => (
-            <TransitionLink
-              key={item.href}
-              href={item.href}
-              title={item.label}
-              onClick={() => setOpen(false)}
-              style={{
-                padding: "18px 0",
-                borderTop: `1px solid ${theme.color.border}`,
-                fontSize: 22,
-                fontFamily: theme.font.serif,
-                color: theme.color.ink,
-              }}
-            >
-              {item.label}
-            </TransitionLink>
-          ))}
+          {nav.map((item) =>
+            item.newTab || item.href.startsWith("http") ? (
+              <a
+                key={item.href}
+                href={item.href}
+                target={item.newTab ? "_blank" : undefined}
+                rel="noopener noreferrer"
+                onClick={() => setOpen(false)}
+                style={{
+                  padding: "18px 0",
+                  borderTop: `1px solid ${theme.color.border}`,
+                  fontSize: 22,
+                  fontFamily: theme.font.serif,
+                  color: theme.color.ink,
+                }}
+              >
+                {item.label}
+              </a>
+            ) : (
+              <TransitionLink
+                key={item.href}
+                href={item.href}
+                title={item.label}
+                onClick={() => setOpen(false)}
+                style={{
+                  padding: "18px 0",
+                  borderTop: `1px solid ${theme.color.border}`,
+                  fontSize: 22,
+                  fontFamily: theme.font.serif,
+                  color: theme.color.ink,
+                }}
+              >
+                {item.label}
+              </TransitionLink>
+            )
+          )}
         </nav>
       </div>
     </>

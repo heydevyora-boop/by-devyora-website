@@ -627,6 +627,31 @@ model City {
 }
 
 // ----------------------------------------------------------------------------
+// NAVIGATION — admin-managed header/footer links. If a menu has no rows yet,
+// the site falls back to its pre-CMS hardcoded links (see
+// lib/repositories/navigation.repository.ts) so nothing changes until an
+// admin actually edits it from /admin/navigation.
+// ----------------------------------------------------------------------------
+
+enum NavMenu {
+  HEADER
+  FOOTER
+}
+
+model NavigationItem {
+  id    String  @id @default(cuid())
+  menu  NavMenu
+  label String
+  href  String
+  order Int     @default(0)
+  newTab Boolean @default(false)
+
+  createdAt DateTime @default(now())
+
+  @@map("navigation_items")
+}
+
+// ----------------------------------------------------------------------------
 // GLOBAL SETTINGS — a single settings row (id is always "default") holding
 // the site-wide contact details shown in the header, footer, contact page,
 // enquiry emails and structured data. Edited from /admin/contact-settings.

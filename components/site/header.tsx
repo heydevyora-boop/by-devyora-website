@@ -6,17 +6,14 @@ import { ProductNavDropdown } from "./product-nav-dropdown";
 import { MobileNav } from "./mobile-nav";
 import { PRODUCT_TYPES } from "@/lib/product-types";
 import { MATERIAL_NAV_ITEMS } from "@/lib/material-nav";
-
-const NAV = [
-  { href: "/projects", label: "Projects" },
-  { href: "/journal", label: "Journal" },
-  { href: "/manufacturing", label: "Manufacturing" },
-  { href: "/about", label: "About" },
-  { href: "/contact", label: "Contact" },
-];
+import { NavigationRepository } from "@/lib/repositories/navigation.repository";
 
 export async function SiteHeader() {
-  const materials = await MaterialRepository.findAll({ publishedOnly: true });
+  const [materials, navItems] = await Promise.all([
+    MaterialRepository.findAll({ publishedOnly: true }),
+    NavigationRepository.findByMenu("HEADER"),
+  ]);
+  const NAV = navItems.map((item) => ({ href: item.href, label: item.label, newTab: item.newTab }));
 
   const byName = new Map(
     materials.map((material) => [material.name.trim().toLowerCase(), material])
@@ -81,11 +78,17 @@ export async function SiteHeader() {
       >
         <ProductNavDropdown products={productMenu} />
 
-        {NAV.map((item) => (
-          <TransitionLink key={item.href} href={item.href} title={item.label}>
-            {item.label}
-          </TransitionLink>
-        ))}
+        {NAV.map((item) =>
+          item.newTab || item.href.startsWith("http") ? (
+            <a key={item.href} href={item.href} target={item.newTab ? "_blank" : undefined} rel="noopener noreferrer">
+              {item.label}
+            </a>
+          ) : (
+            <TransitionLink key={item.href} href={item.href} title={item.label}>
+              {item.label}
+            </TransitionLink>
+          )
+        )}
       </nav>
 
       <MobileNav nav={NAV} products={productMenu} />

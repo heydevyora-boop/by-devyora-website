@@ -16,8 +16,7 @@ const NAV = [
   { href: "/admin/categories", label: "Categories", built: true, show: (role: string) => hasPermission(role as never, PERMISSIONS.CATEGORY_MANAGE) },
   { href: "/admin/products", label: "Products", built: true, show: (role: string) => hasPermission(role as never, PERMISSIONS.PRODUCT_UPDATE) },
   { href: "/admin/media", label: "Media library", built: true, show: (role: string) => hasPermission(role as never, PERMISSIONS.MEDIA_MANAGE) },
-  // Placeholder.
-  { href: "/admin/navigation", label: "Navigation Management", built: true, show: () => true },
+  { href: "/admin/navigation", label: "Navigation Management", built: true, show: (role: string) => hasPermission(role as never, PERMISSIONS.NAVIGATION_MANAGE) },
   // Placeholder.
   { href: "/admin/reviews", label: "Reviews Management", built: true, show: () => true },
   { href: "/admin/projects", label: "Projects", built: false, show: (role: string) => hasPermission(role as never, PERMISSIONS.PROJECT_UPDATE) },
