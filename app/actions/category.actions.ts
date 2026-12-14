@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requirePermission, PERMISSIONS } from "@/lib/permissions";
 import { createCategorySchema, updateCategorySchema } from "@/lib/validations/category";
 import { CategoryRepository } from "@/lib/repositories/category.repository";
+import { friendlyUniqueConstraintError } from "@/lib/prisma-errors";
 import type { ActionState } from "./enquiry.actions";
 
 export async function createCategoryAction(input: unknown): Promise<ActionState<{ id: string }>> {
@@ -18,7 +19,7 @@ export async function createCategoryAction(input: unknown): Promise<ActionState<
     return { ok: true, data: { id: category.id } };
   } catch (err) {
     console.error("createCategoryAction failed:", err);
-    return { ok: false, error: "Could not create category. Slug may already be in use." };
+    return { ok: false, error: friendlyUniqueConstraintError(err, "Could not create category.") };
   }
 }
 
@@ -34,7 +35,7 @@ export async function updateCategoryAction(input: unknown): Promise<ActionState<
     return { ok: true, data: { id: category.id } };
   } catch (err) {
     console.error("updateCategoryAction failed:", err);
-    return { ok: false, error: "Could not update category." };
+    return { ok: false, error: friendlyUniqueConstraintError(err, "Could not update category.") };
   }
 }
 

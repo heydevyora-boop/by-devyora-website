@@ -10,6 +10,7 @@ import {
   createTagSchema,
 } from "@/lib/validations/blog";
 import { BlogRepository, BlogCategoryRepository, TagRepository } from "@/lib/repositories/blog.repository";
+import { friendlyUniqueConstraintError } from "@/lib/prisma-errors";
 import type { ActionState } from "./enquiry.actions";
 
 // ---------------------------------------------------------------------------
@@ -31,7 +32,7 @@ export async function createBlogPostAction(input: unknown): Promise<ActionState<
     return { ok: true, data: { id: post.id } };
   } catch (err) {
     console.error("createBlogPostAction failed:", err);
-    return { ok: false, error: "Could not create post. Slug may already be in use." };
+    return { ok: false, error: friendlyUniqueConstraintError(err, "Could not create post.") };
   }
 }
 
@@ -48,7 +49,7 @@ export async function updateBlogPostAction(input: unknown): Promise<ActionState<
     return { ok: true, data: { id: post.id } };
   } catch (err) {
     console.error("updateBlogPostAction failed:", err);
-    return { ok: false, error: "Could not update post." };
+    return { ok: false, error: friendlyUniqueConstraintError(err, "Could not update post.") };
   }
 }
 
@@ -92,7 +93,7 @@ export async function createBlogCategoryAction(input: unknown): Promise<ActionSt
     return { ok: true, data: { id: category.id } };
   } catch (err) {
     console.error("createBlogCategoryAction failed:", err);
-    return { ok: false, error: "Could not create category. Slug may already be in use." };
+    return { ok: false, error: friendlyUniqueConstraintError(err, "Could not create category.") };
   }
 }
 
@@ -108,7 +109,7 @@ export async function updateBlogCategoryAction(input: unknown): Promise<ActionSt
     return { ok: true, data: { id: category.id } };
   } catch (err) {
     console.error("updateBlogCategoryAction failed:", err);
-    return { ok: false, error: "Could not update category." };
+    return { ok: false, error: friendlyUniqueConstraintError(err, "Could not update category.") };
   }
 }
 
@@ -140,7 +141,7 @@ export async function createTagAction(input: unknown): Promise<ActionState<{ id:
     return { ok: true, data: { id: tag.id } };
   } catch (err) {
     console.error("createTagAction failed:", err);
-    return { ok: false, error: "Could not create tag. Slug may already be in use." };
+    return { ok: false, error: friendlyUniqueConstraintError(err, "Could not create tag.") };
   }
 }
 

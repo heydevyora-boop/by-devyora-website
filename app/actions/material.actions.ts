@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requirePermission, PERMISSIONS } from "@/lib/permissions";
 import { createMaterialSchema, updateMaterialSchema } from "@/lib/validations/material";
 import { MaterialRepository } from "@/lib/repositories/material.repository";
+import { friendlyUniqueConstraintError } from "@/lib/prisma-errors";
 import type { ActionState } from "./enquiry.actions";
 
 export async function createMaterialAction(input: unknown): Promise<ActionState<{ id: string }>> {
@@ -19,7 +20,7 @@ export async function createMaterialAction(input: unknown): Promise<ActionState<
     return { ok: true, data: { id: material.id } };
   } catch (err) {
     console.error("createMaterialAction failed:", err);
-    return { ok: false, error: "Could not create material." };
+    return { ok: false, error: friendlyUniqueConstraintError(err, "Could not create material.") };
   }
 }
 
@@ -37,7 +38,7 @@ export async function updateMaterialAction(input: unknown): Promise<ActionState<
     return { ok: true, data: { id: material.id } };
   } catch (err) {
     console.error("updateMaterialAction failed:", err);
-    return { ok: false, error: "Could not update material." };
+    return { ok: false, error: friendlyUniqueConstraintError(err, "Could not update material.") };
   }
 }
 

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requirePermission, PERMISSIONS } from "@/lib/permissions";
 import { createProductSchema, updateProductSchema } from "@/lib/validations/product";
 import { ProductRepository } from "@/lib/repositories/product.repository";
+import { friendlyUniqueConstraintError } from "@/lib/prisma-errors";
 import type { ActionState } from "./enquiry.actions";
 
 export async function createProductAction(input: unknown): Promise<ActionState<{ id: string }>> {
@@ -18,7 +19,7 @@ export async function createProductAction(input: unknown): Promise<ActionState<{
     return { ok: true, data: { id: product.id } };
   } catch (err) {
     console.error("createProductAction failed:", err);
-    return { ok: false, error: "Could not create product. SKU or slug may already be in use." };
+    return { ok: false, error: friendlyUniqueConstraintError(err, "Could not create product.") };
   }
 }
 
@@ -35,7 +36,7 @@ export async function updateProductAction(input: unknown): Promise<ActionState<{
     return { ok: true, data: { id: product.id } };
   } catch (err) {
     console.error("updateProductAction failed:", err);
-    return { ok: false, error: "Could not update product." };
+    return { ok: false, error: friendlyUniqueConstraintError(err, "Could not update product.") };
   }
 }
 

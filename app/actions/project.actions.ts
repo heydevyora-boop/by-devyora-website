@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requirePermission, PERMISSIONS } from "@/lib/permissions";
 import { createProjectSchema, updateProjectSchema } from "@/lib/validations/project";
 import { ProjectRepository } from "@/lib/repositories/project.repository";
+import { friendlyUniqueConstraintError } from "@/lib/prisma-errors";
 import type { ActionState } from "./enquiry.actions";
 
 export async function createProjectAction(input: unknown): Promise<ActionState<{ id: string }>> {
@@ -18,7 +19,7 @@ export async function createProjectAction(input: unknown): Promise<ActionState<{
     return { ok: true, data: { id: project.id } };
   } catch (err) {
     console.error("createProjectAction failed:", err);
-    return { ok: false, error: "Could not create project." };
+    return { ok: false, error: friendlyUniqueConstraintError(err, "Could not create project.") };
   }
 }
 
@@ -35,7 +36,7 @@ export async function updateProjectAction(input: unknown): Promise<ActionState<{
     return { ok: true, data: { id: project.id } };
   } catch (err) {
     console.error("updateProjectAction failed:", err);
-    return { ok: false, error: "Could not update project." };
+    return { ok: false, error: friendlyUniqueConstraintError(err, "Could not update project.") };
   }
 }
 
