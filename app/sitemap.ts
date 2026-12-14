@@ -32,22 +32,33 @@ export async function generateSitemaps() {
 }
 
 export default async function sitemap({ id }: { id: number }): Promise<MetadataRoute.Sitemap> {
-  if (id === 0) return coreSitemap();
-  return locationChunkSitemap(id - 1);
+  // Next.js's generated sitemap route handler re-derives `id` from the URL
+  // segment (e.g. "/sitemap/0.xml" → "0") and always passes it as a STRING,
+  // even though `generateSitemaps()` above returns numbers and this type
+  // says `number` — so a strict `id === 0` check here is always false and
+  // silently misroutes chunk 0 into `locationChunkSitemap(-1)`, which (via
+  // negative array indices) quietly returns an empty sitemap instead of the
+  // real core pages. Coerce before comparing so this works for both a real
+  // number (e.g. a direct unit-test call) and the string Next.js sends.
+  const numericId = Number(id);
+  if (numericId === 0) return coreSitemap();
+  return locationChunkSitemap(numericId - 1);
 }
 
 async function coreSitemap(): Promise<MetadataRoute.Sitemap> {
-  const [materials, categories, products, projects] = await Promise.all([
+  const [materials, categories, products, projects, posts] = await Promise.all([
     MaterialRepository.findAll({ publishedOnly: true }),
     prisma.category.findMany({ select: { slug: true, updatedAt: true } }),
     prisma.product.findMany({ where: { status: "PUBLISHED" }, select: { slug: true, updatedAt: true } }),
     prisma.project.findMany({ where: { published: true }, select: { slug: true, updatedAt: true } }),
+    prisma.blogPost.findMany({ where: { published: true }, select: { slug: true, updatedAt: true } }),
   ]);
 
   const staticPages: MetadataRoute.Sitemap = [
     { url: absoluteUrl("/"), changeFrequency: "weekly", priority: 1 },
     { url: absoluteUrl("/materials"), changeFrequency: "weekly", priority: 0.9 },
     { url: absoluteUrl("/projects"), changeFrequency: "weekly", priority: 0.8 },
+    { url: absoluteUrl("/journal"), changeFrequency: "weekly", priority: 0.7 },
     { url: absoluteUrl("/manufacturing"), changeFrequency: "monthly", priority: 0.6 },
     { url: absoluteUrl("/about"), changeFrequency: "monthly", priority: 0.5 },
     { url: absoluteUrl("/contact"), changeFrequency: "monthly", priority: 0.6 },
@@ -59,6 +70,7 @@ async function coreSitemap(): Promise<MetadataRoute.Sitemap> {
     ...categories.map((category) => ({ url: absoluteUrl(`/categories/${category.slug}`), lastModified: category.updatedAt, changeFrequency: "weekly" as const, priority: 0.7 })),
     ...products.map((product) => ({ url: absoluteUrl(`/products/${product.slug}`), lastModified: product.updatedAt, changeFrequency: "weekly" as const, priority: 0.7 })),
     ...projects.map((project) => ({ url: absoluteUrl(`/projects/${project.slug}`), lastModified: project.updatedAt, changeFrequency: "monthly" as const, priority: 0.6 })),
+    ...posts.map((post) => ({ url: absoluteUrl(`/journal/${post.slug}`), lastModified: post.updatedAt, changeFrequency: "monthly" as const, priority: 0.6 })),
   ];
 }
 
