@@ -1,13 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { usePageTransition } from "./page-transition";
 import { TransitionLink } from "./transition-link";
-import { ProductRail, type RailProduct } from "./product-rail";
 
 type ProductType = { name: string; slug: string };
 
-type ProductItem = RailProduct & {
+type ProductItem = {
+  name: string;
+  slug: string;
+  image: string;
   // Sub-types shown in the expandable panel under each card, each one
   // linking to its own product page. Left unset (or empty) until a
   // material has real types — the panel then shows a "coming soon"
@@ -18,8 +20,15 @@ type ProductItem = RailProduct & {
 export function ProductNavDropdown({ products }: { products: ProductItem[] }) {
   const [open, setOpen] = useState(false);
   const [openTypesFor, setOpenTypesFor] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
   const rootRef = useRef<HTMLDivElement>(null);
   const { start } = usePageTransition();
+
+  const normalizedQuery = query.trim().toLowerCase();
+  const visibleProducts = useMemo(
+    () => (normalizedQuery ? products.filter((p) => p.name.toLowerCase().includes(normalizedQuery)) : products),
+    [products, normalizedQuery]
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -41,9 +50,13 @@ export function ProductNavDropdown({ products }: { products: ProductItem[] }) {
     };
   }, [open]);
 
-  // Don't carry a selection over to the next time the menu opens.
+  // Don't carry a selection (or a typed search) over to the next time the
+  // menu opens.
   useEffect(() => {
-    if (!open) setOpenTypesFor(null);
+    if (!open) {
+      setOpenTypesFor(null);
+      setQuery("");
+    }
   }, [open]);
 
   const selectedProduct = products.find((p) => p.slug === openTypesFor) ?? null;
@@ -104,87 +117,161 @@ export function ProductNavDropdown({ products }: { products: ProductItem[] }) {
             "opacity 180ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1), visibility 240ms",
         }}
       >
-        {/* Single-row product rail. Two identical copies of the list sit in one
-            scrollable track; the auto-scroll effect inside ProductRail wraps
-            scrollLeft by half the track's width so the loop is seamless.
-            Auto-scroll pauses while the mouse is over it or while dragging;
-            a mouse can also drag it left/right directly, and touch devices
-            can swipe it via native scrolling. */}
-        <div style={{ paddingTop: 48 }}>
-          <ProductRail
-            products={products}
-            active={open}
-            onSelect={(product) => {
-              setOpen(false);
-              start(`/materials/${product.slug}`, product.name);
+        {/* Static grid — no auto-scroll/drag animation. Every material is
+            visible at once; the chevron in each card's corner reveals that
+            material's sub-products in the shared panel below, same as the
+            rail version did. */}
+        <div style={{ width: "min(1440px, 100%)", margin: "0 auto", padding: "48px clamp(20px, 3vw, 48px) 0" }}>
+          <div style={{ position: "relative", maxWidth: 360, marginBottom: 28 }}>
+            <span
+              aria-hidden="true"
+              style={{
+                position: "absolute",
+                left: 12,
+                top: "50%",
+                transform: "translateY(-50%)",
+                display: "flex",
+                color: "#A6A29B",
+              }}
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                <circle cx="11" cy="11" r="7" />
+                <path d="M21 21l-4.3-4.3" />
+              </svg>
+            </span>
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search products…"
+              aria-label="Search products"
+              style={{
+                width: "100%",
+                boxSizing: "border-box",
+                padding: "10px 14px 10px 36px",
+                fontSize: 13,
+                border: "1px solid #E4E1DC",
+                background: "#FFFFFF",
+                color: "#121110",
+              }}
+            />
+          </div>
+
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))",
+              gap: "28px clamp(16px, 1.8vw, 28px)",
             }}
-            renderCardExtra={(product, isClone, wasDrag) => {
-              const typesOpen = !isClone && openTypesFor === product.slug;
+          >
+            {visibleProducts.map((product) => {
+              const typesOpen = openTypesFor === product.slug;
               return (
-                // Reveals that material's types in the shared panel below the
-                // rail — a separate control from the card above so it never
-                // triggers navigation.
-                <button
-                  type="button"
-                  aria-label={`${product.name} types`}
-                  aria-expanded={typesOpen}
-                  tabIndex={isClone ? -1 : undefined}
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    if (wasDrag()) return;
-                    setOpenTypesFor((current) => (current === product.slug ? null : product.slug));
-                  }}
-                  style={{
-                    // Hit area is deliberately much bigger than the visible
-                    // circle below — covers over half the card, anchored to
-                    // its top-right corner — so a click anywhere in that
-                    // upper-right region lands here rather than falling
-                    // through to the card button underneath and navigating
-                    // instead of opening types.
-                    position: "absolute",
-                    top: 0,
-                    right: 0,
-                    width: "60%",
-                    height: "60%",
-                    appearance: "none",
-                    border: 0,
-                    background: "transparent",
-                    cursor: isClone ? "default" : "pointer",
-                    pointerEvents: isClone ? "none" : "auto",
-                  }}
-                >
-                  <span
-                    aria-hidden="true"
+                <div key={product.slug} style={{ position: "relative" }}>
+                  <button
+                    type="button"
+                    className="dropdown-item-link"
+                    onClick={() => {
+                      setOpen(false);
+                      start(`/materials/${product.slug}`, product.name);
+                    }}
                     style={{
-                      position: "absolute",
-                      top: 8,
-                      right: 8,
-                      width: 26,
-                      height: 26,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      borderRadius: "50%",
-                      background: "rgba(18,17,16,0.55)",
+                      appearance: "none",
+                      border: 0,
+                      background: "transparent",
+                      padding: 0,
+                      width: "100%",
+                      textAlign: "left",
+                      cursor: "pointer",
+                      color: "#121110",
                     }}
                   >
-                    <svg
-                      width="11"
-                      height="7"
-                      viewBox="0 0 11 7"
-                      fill="none"
+                    <div style={{ width: "100%", aspectRatio: "282 / 170", overflow: "hidden", background: "#F6F4F1" }}>
+                      <img
+                        src={product.image}
+                        alt={`${product.name} architectural material`}
+                        loading="eager"
+                        decoding="async"
+                        draggable={false}
+                        style={{ display: "block", width: "100%", height: "100%", objectFit: "cover" }}
+                      />
+                    </div>
+                    <span
+                      className="dropdown-item-name"
                       style={{
-                        transform: typesOpen ? "rotate(180deg)" : "none",
-                        transition: "transform 200ms ease",
+                        display: "inline-block",
+                        marginTop: 11,
+                        fontFamily: "Arial, Helvetica, sans-serif",
+                        fontSize: "clamp(14px, 1.1vw, 18px)",
+                        lineHeight: 1.2,
+                        letterSpacing: "-0.01em",
+                        textTransform: "none",
+                        whiteSpace: "nowrap",
                       }}
                     >
-                      <path d="M1 1L5.5 5.5L10 1" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </span>
-                </button>
+                      {product.name}
+                      <span className="dropdown-item-underline" />
+                    </span>
+                  </button>
+
+                  {/* Reveals that material's types in the shared panel below
+                      the grid — a separate control from the card above so it
+                      never triggers navigation. */}
+                  <button
+                    type="button"
+                    aria-label={`${product.name} types`}
+                    aria-expanded={typesOpen}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      setOpenTypesFor((current) => (current === product.slug ? null : product.slug));
+                    }}
+                    style={{
+                      position: "absolute",
+                      top: 0,
+                      right: 0,
+                      width: "60%",
+                      height: "60%",
+                      appearance: "none",
+                      border: 0,
+                      background: "transparent",
+                      cursor: "pointer",
+                    }}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="mobile-nav-type-chevron"
+                      style={{
+                        position: "absolute",
+                        top: 8,
+                        right: 8,
+                        width: 26,
+                        height: 26,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        borderRadius: "50%",
+                        background: "rgba(18,17,16,0.55)",
+                        transition: "background 150ms ease",
+                      }}
+                    >
+                      <svg
+                        width="11"
+                        height="7"
+                        viewBox="0 0 11 7"
+                        fill="none"
+                        style={{
+                          transform: typesOpen ? "rotate(180deg)" : "none",
+                          transition: "transform 200ms ease",
+                        }}
+                      >
+                        <path d="M1 1L5.5 5.5L10 1" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </span>
+                  </button>
+                </div>
               );
-            }}
-          />
+            })}
+          </div>
         </div>
 
         {/* TYPES PANEL — shared across all cards, populated once real type
