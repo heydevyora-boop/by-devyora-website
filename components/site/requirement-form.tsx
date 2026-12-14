@@ -47,6 +47,7 @@ export function RequirementForm({
 
   return (
     <section
+      id={`${idPrefix}-requirement-form`}
       className="grid-stack-tablet"
       style={{
         marginTop: "clamp(60px, 8vw, 110px)",
@@ -57,6 +58,7 @@ export function RequirementForm({
         gridTemplateColumns: "minmax(260px, 0.8fr) minmax(320px, 1.2fr)",
         gap: "clamp(45px, 8vw, 120px)",
         alignItems: "start",
+        scrollMarginTop: 24,
       }}
     >
       {/* FORM INTRODUCTION */}

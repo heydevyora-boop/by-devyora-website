@@ -75,6 +75,12 @@ export function PageTransitionProvider({ children }: { children: React.ReactNode
   const pendingHref = useRef<string | null>(null);
   const revealDeadline = useRef(0);
   const measureRef = useRef<HTMLSpanElement>(null);
+  // Tracks the pathname onPopState should compare window.location against —
+  // see the comment on that handler below for why.
+  const lastPathname = useRef(pathname);
+  useEffect(() => {
+    lastPathname.current = pathname;
+  }, [pathname]);
 
   // Whether a title will wrap onto 2 lines on a phone decides which reveal
   // mechanism PageTransitionOverlay uses (see the comment down there), and
@@ -144,7 +150,12 @@ export function PageTransitionProvider({ children }: { children: React.ReactNode
 
       const url = new URL(anchor.href, window.location.href);
       if (url.origin !== window.location.origin) return;
-      if (url.pathname === window.location.pathname && url.search === window.location.search && !url.hash) return;
+      // A same-page link — whether or not it also carries a #hash — needs no
+      // transition curtain; it used to only skip the curtain when there was
+      // no hash, so an in-page "#id" anchor (same pathname+search) still got
+      // preventDefault()'d here and then silently dropped by start()'s own
+      // same-pathname guard below, leaving the click doing nothing at all.
+      if (url.pathname === window.location.pathname && url.search === window.location.search) return;
       if (url.pathname.startsWith("/admin") || url.pathname.startsWith("/api/")) return;
 
       event.preventDefault();
@@ -160,6 +171,14 @@ export function PageTransitionProvider({ children }: { children: React.ReactNode
   useEffect(() => {
     function onPopState() {
       if (phase !== "idle") return;
+      // Next's router dispatches a popstate for every history-entry change,
+      // including a plain same-page "#id" anchor click/back — not just real
+      // browser-back/forward across pages. Comparing against the pathname
+      // this hook last saw (not window.location.pathname, which has already
+      // changed by the time this fires) tells those apart: unchanged means
+      // only the hash moved, so there's nothing to show a curtain for here —
+      // the browser's native scroll-to-anchor already handles it.
+      if (window.location.pathname === lastPathname.current) return;
       const destination = `${window.location.pathname}${window.location.search}${window.location.hash}`;
       begin(BRAND_TITLE, destination);
     }
