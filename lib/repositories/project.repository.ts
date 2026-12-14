@@ -35,6 +35,13 @@ export class ProjectRepository {
     });
   }
 
+  static async findById(id: string) {
+    return prisma.project.findUnique({
+      where: { id },
+      include: projectWithRelations,
+    });
+  }
+
   static async findRelated(currentId: string, type: ProjectType, limit = 2) {
     return prisma.project.findMany({
       where: { published: true, type, NOT: { id: currentId } },
