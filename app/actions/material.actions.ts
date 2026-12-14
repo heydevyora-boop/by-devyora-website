@@ -6,6 +6,7 @@ import { createMaterialSchema, updateMaterialSchema } from "@/lib/validations/ma
 import { MaterialRepository } from "@/lib/repositories/material.repository";
 import { friendlyUniqueConstraintError } from "@/lib/prisma-errors";
 import { logActivity } from "@/lib/activity-log";
+import { recordRevision, materialSnapshot } from "@/lib/revisions";
 import type { ActionState } from "./enquiry.actions";
 
 export async function createMaterialAction(input: unknown): Promise<ActionState<{ id: string }>> {
@@ -33,7 +34,11 @@ export async function updateMaterialAction(input: unknown): Promise<ActionState<
     return { ok: false, error: "Invalid input", fieldErrors: parsed.error.flatten().fieldErrors as Record<string, string[]> };
   }
   try {
+    const before = await MaterialRepository.findById(parsed.data.id);
     const material = await MaterialRepository.update(parsed.data);
+    if (before) {
+      await recordRevision({ entityType: "Material", entityId: material.id, data: materialSnapshot(before), actorId: session.user.id, actorName: session.user.name ?? session.user.email ?? "Unknown" });
+    }
     revalidatePath("/admin/materials");
     revalidatePath("/products");
     revalidatePath(`/products/${material.slug}`);

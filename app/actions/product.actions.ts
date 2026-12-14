@@ -6,6 +6,7 @@ import { createProductSchema, updateProductSchema } from "@/lib/validations/prod
 import { ProductRepository } from "@/lib/repositories/product.repository";
 import { friendlyUniqueConstraintError } from "@/lib/prisma-errors";
 import { logActivity } from "@/lib/activity-log";
+import { recordRevision, productSnapshot } from "@/lib/revisions";
 import type { ActionState } from "./enquiry.actions";
 
 export async function createProductAction(input: unknown): Promise<ActionState<{ id: string }>> {
@@ -32,7 +33,11 @@ export async function updateProductAction(input: unknown): Promise<ActionState<{
     return { ok: false, error: "Invalid input", fieldErrors: parsed.error.flatten().fieldErrors as Record<string, string[]> };
   }
   try {
+    const before = await ProductRepository.findById(parsed.data.id);
     const product = await ProductRepository.update(parsed.data);
+    if (before) {
+      await recordRevision({ entityType: "Product", entityId: product.id, data: productSnapshot(before), actorId: session.user.id, actorName: session.user.name ?? session.user.email ?? "Unknown" });
+    }
     revalidatePath("/admin/products");
     revalidatePath(`/admin/products/${product.id}`);
     await logActivity({ actorId: session.user.id, actorName: session.user.name ?? session.user.email ?? "Unknown", action: "product.update", entityType: "Product", entityId: product.id, summary: `Updated product "${product.name}" (${product.slug})` });

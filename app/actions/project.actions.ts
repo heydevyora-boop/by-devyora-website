@@ -6,6 +6,7 @@ import { createProjectSchema, updateProjectSchema } from "@/lib/validations/proj
 import { ProjectRepository } from "@/lib/repositories/project.repository";
 import { friendlyUniqueConstraintError } from "@/lib/prisma-errors";
 import { logActivity } from "@/lib/activity-log";
+import { recordRevision, projectSnapshot } from "@/lib/revisions";
 import type { ActionState } from "./enquiry.actions";
 
 export async function createProjectAction(input: unknown): Promise<ActionState<{ id: string }>> {
@@ -32,7 +33,11 @@ export async function updateProjectAction(input: unknown): Promise<ActionState<{
     return { ok: false, error: "Invalid input", fieldErrors: parsed.error.flatten().fieldErrors as Record<string, string[]> };
   }
   try {
+    const before = await ProjectRepository.findById(parsed.data.id);
     const project = await ProjectRepository.update(parsed.data);
+    if (before) {
+      await recordRevision({ entityType: "Project", entityId: project.id, data: projectSnapshot(before), actorId: session.user.id, actorName: session.user.name ?? session.user.email ?? "Unknown" });
+    }
     revalidatePath("/projects");
     revalidatePath(`/projects/${project.slug}`);
     await logActivity({ actorId: session.user.id, actorName: session.user.name ?? session.user.email ?? "Unknown", action: "project.update", entityType: "Project", entityId: project.id, summary: `Updated project "${project.name}" (${project.slug})` });

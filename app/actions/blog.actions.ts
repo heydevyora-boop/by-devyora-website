@@ -12,6 +12,8 @@ import {
 import { BlogRepository, BlogCategoryRepository, TagRepository } from "@/lib/repositories/blog.repository";
 import { friendlyUniqueConstraintError } from "@/lib/prisma-errors";
 import { logActivity } from "@/lib/activity-log";
+import { recordRevision, blogPostSnapshot } from "@/lib/revisions";
+import { prisma } from "@/lib/prisma";
 import type { ActionState } from "./enquiry.actions";
 
 // ---------------------------------------------------------------------------
@@ -45,7 +47,11 @@ export async function updateBlogPostAction(input: unknown): Promise<ActionState<
     return { ok: false, error: "Invalid input", fieldErrors: parsed.error.flatten().fieldErrors as Record<string, string[]> };
   }
   try {
+    const before = await prisma.blogPost.findUnique({ where: { id: parsed.data.id }, include: { tags: true } });
     const post = await BlogRepository.update(parsed.data);
+    if (before) {
+      await recordRevision({ entityType: "BlogPost", entityId: post.id, data: blogPostSnapshot(before), actorId: session.user.id, actorName: session.user.name ?? session.user.email ?? "Unknown" });
+    }
     revalidatePath("/journal");
     revalidatePath(`/journal/${post.slug}`);
     await logActivity({ actorId: session.user.id, actorName: session.user.name ?? session.user.email ?? "Unknown", action: "blogPost.update", entityType: "BlogPost", entityId: post.id, summary: `Updated journal post "${post.title}" (${post.slug})` });
