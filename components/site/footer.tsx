@@ -1,7 +1,9 @@
 import Image from "next/image";
 import { pagePadX, theme } from "@/lib/theme";
+import { GlobalSettingsRepository } from "@/lib/repositories/global-settings.repository";
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const settings = await GlobalSettingsRepository.get();
   return (
     <footer
       style={{
@@ -27,9 +29,9 @@ export function SiteFooter() {
         made to drawing.
       </span>
       <span>
-        info@devyora.com
+        {settings.email}
         <br />
-        +91 6356 535 315
+        {settings.primaryPhone}
       </span>
       <span style={{ fontSize: 10, letterSpacing: "0.24em", textTransform: "uppercase" }}>© 2026</span>
     </footer>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { BranchRepository } from "@/lib/repositories/branch.repository";
+import { GlobalSettingsRepository } from "@/lib/repositories/global-settings.repository";
 import { theme, pagePadX } from "@/lib/theme";
 import { Eyebrow } from "@/components/site/ui";
 import { ContactForm } from "@/components/site/contact-form";
@@ -14,6 +15,7 @@ export const metadata: Metadata = buildMetadata({
 
 export default async function ContactPage() {
   const branches = await BranchRepository.findAll();
+  const settings = await GlobalSettingsRepository.get();
 
   return (
     <main>
@@ -43,7 +45,7 @@ export default async function ContactPage() {
           </div>
           <div>
             <div style={{ fontSize: 10, letterSpacing: "0.3em", textTransform: "uppercase", color: theme.color.accent, marginBottom: 8 }}>Reach Us</div>
-            <span style={{ fontSize: 15, lineHeight: 1.6, color: "#4A4844" }}>info@devyora.com<br />+91 6356 535 315</span>
+            <span style={{ fontSize: 15, lineHeight: 1.6, color: "#4A4844" }}>{settings.email}<br />{settings.primaryPhone}</span>
           </div>
           <div>
             <div style={{ fontSize: 10, letterSpacing: "0.3em", textTransform: "uppercase", color: theme.color.accent, marginBottom: 8 }}>Hours</div>

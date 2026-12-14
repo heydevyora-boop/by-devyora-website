@@ -4,6 +4,7 @@ import { MaterialRepository } from "@/lib/repositories/material.repository";
 import { ProjectRepository } from "@/lib/repositories/project.repository";
 import { DownloadRepository } from "@/lib/repositories/download.repository";
 import { BlogRepository } from "@/lib/repositories/blog.repository";
+import { GlobalSettingsRepository } from "@/lib/repositories/global-settings.repository";
 import { theme, pagePadX } from "@/lib/theme";
 import { Eyebrow, PrimaryButton, ImagePlaceholder, SectionLabel } from "@/components/site/ui";
 import { TransitionLink } from "@/components/site/transition-link";
@@ -20,11 +21,12 @@ export const metadata: Metadata = buildMetadata({
 export const revalidate = 1800;
 
 export default async function HomePage() {
-  const [materials, featuredProjects, downloads, posts] = await Promise.all([
+  const [materials, featuredProjects, downloads, posts, settings] = await Promise.all([
     MaterialRepository.findAll({ publishedOnly: true }),
     ProjectRepository.findFeatured(2),
     DownloadRepository.findAll({ publishedOnly: true }),
     BlogRepository.findAll({ publishedOnly: true }),
+    GlobalSettingsRepository.get(),
   ]);
 
   const topMaterials = materials.slice(0, 6);
@@ -33,7 +35,7 @@ export default async function HomePage() {
 
   return (
     <div>
-      <JsonLd data={organizationJsonLd()} />
+      <JsonLd data={organizationJsonLd({ phone: settings.primaryPhone, email: settings.email })} />
       {/* Hero */}
       <section
         style={{

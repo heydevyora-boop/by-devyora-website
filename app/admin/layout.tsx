@@ -29,8 +29,7 @@ const NAV = [
   { href: "/admin/branches", label: "Branches", built: true, show: (role: string) => hasPermission(role as never, PERMISSIONS.BRANCH_MANAGE) },
   // Placeholder.
   { href: "/admin/about", label: "About Us & Manufacturing", built: true, show: () => true },
-  // Placeholder.
-  { href: "/admin/contact-settings", label: "Global Contact Settings", built: true, show: () => true },
+  { href: "/admin/contact-settings", label: "Global Contact Settings", built: true, show: (role: string) => hasPermission(role as never, PERMISSIONS.GLOBAL_SETTINGS_MANAGE) },
   // Placeholder.
   { href: "/admin/settings", label: "Global Website Settings", built: true, show: () => true },
   { href: "/admin/users", label: "Users", built: false, show: (role: string) => hasPermission(role as never, PERMISSIONS.USER_MANAGE) },

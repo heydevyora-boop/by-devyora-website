@@ -1,4 +1,4 @@
-const NOTIFY_EMAIL = "info@devyora.com";
+import { GlobalSettingsRepository } from "@/lib/repositories/global-settings.repository";
 
 /**
  * Sends the "product requirement" notification email via the Resend API
@@ -21,6 +21,8 @@ export async function sendRequirementEmail(input: {
     return;
   }
 
+  const settings = await GlobalSettingsRepository.get();
+
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -29,7 +31,7 @@ export async function sendRequirementEmail(input: {
     },
     body: JSON.stringify({
       from: "By Devyora Website <onboarding@resend.dev>",
-      to: [NOTIFY_EMAIL],
+      to: [settings.email],
       reply_to: input.email,
       subject: `New requirement — ${input.source}`,
       text: [

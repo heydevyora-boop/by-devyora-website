@@ -38,6 +38,8 @@ export const PERMISSIONS = {
   ENQUIRY_MANAGE: "enquiry:manage",
 
   USER_MANAGE: "user:manage",
+
+  GLOBAL_SETTINGS_MANAGE: "global-settings:manage",
 } as const;
 
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];

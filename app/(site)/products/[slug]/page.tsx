@@ -22,6 +22,7 @@ import {
 } from "@/lib/product-types";
 import { PRODUCT_TYPE_SEO } from "@/lib/seo-keywords";
 import { PRODUCT_TYPE_CONTENT } from "@/lib/product-type-content";
+import { GlobalSettingsRepository, withLivePhone } from "@/lib/repositories/global-settings.repository";
 
 type PageProps = { params: Promise<{ slug: string }> };
 
@@ -204,6 +205,7 @@ function TypeFaqSection({ faqs, cta }: { faqs: { q: string; a: string }[]; cta: 
 export default async function ProductDetailPage({ params }: PageProps) {
   const { slug } = await params;
   const product = await ProductRepository.findBySlug(slug);
+  const settings = await GlobalSettingsRepository.get();
 
   if (!product || product.status !== "PUBLISHED") {
     // Not in the database yet (production hasn't been reseeded since this
@@ -278,7 +280,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
         )}
 
         <TypeBodySection paragraphs={fallbackTypeContent?.body ?? []} />
-        <TypeFaqSection faqs={fallbackTypeContent?.faqs ?? []} cta={fallbackTypeContent?.cta ?? ""} />
+        <TypeFaqSection faqs={fallbackTypeContent?.faqs ?? []} cta={withLivePhone(fallbackTypeContent?.cta ?? "", settings.primaryPhone)} />
 
         <RequirementForm
           eyebrow={`${fallback.type.name} By Devyora`}
@@ -527,7 +529,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
         </section>
       )}
 
-      <TypeFaqSection faqs={typeContent?.faqs ?? []} cta={typeContent?.cta ?? ""} />
+      <TypeFaqSection faqs={typeContent?.faqs ?? []} cta={withLivePhone(typeContent?.cta ?? "", settings.primaryPhone)} />
 
       <RequirementForm
         eyebrow={`${product.name} By Devyora`}

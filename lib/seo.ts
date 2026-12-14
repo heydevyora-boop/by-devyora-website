@@ -68,7 +68,7 @@ export function buildMetadata({ title, description, path, image, type = "website
 // JSON-LD builders — plain objects, serialized by <JsonLd /> (components/site/json-ld.tsx)
 // ---------------------------------------------------------------------------
 
-export function organizationJsonLd() {
+export function organizationJsonLd(contact?: { phone: string; email: string }) {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -85,9 +85,9 @@ export function organizationJsonLd() {
     },
     contactPoint: {
       "@type": "ContactPoint",
-      telephone: "+91 6356 535 315",
+      telephone: contact?.phone ?? "+91 6356 535 315",
       contactType: "sales",
-      email: "info@devyora.com",
+      email: contact?.email ?? "info@devyora.com",
     },
   };
 }

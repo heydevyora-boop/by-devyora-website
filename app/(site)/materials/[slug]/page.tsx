@@ -20,6 +20,7 @@ import {
 } from "@/lib/material-pages";
 import { MATERIAL_SEO_KEYWORDS } from "@/lib/seo-keywords";
 import { MATERIAL_CONTENT } from "@/lib/material-content";
+import { GlobalSettingsRepository, withLivePhone } from "@/lib/repositories/global-settings.repository";
 import { JsonLd } from "@/components/site/json-ld";
 
 type PageProps = {
@@ -151,6 +152,7 @@ export default async function MaterialDetailPage({ params }: PageProps) {
   const { slug } = await params;
 
   const material = await MaterialRepository.findBySlug(slug);
+  const settings = await GlobalSettingsRepository.get();
 
   if (!material) {
     // Not in the database yet — same situation (and same fix) as the
@@ -226,7 +228,7 @@ export default async function MaterialDetailPage({ params }: PageProps) {
         </div>
 
         <MaterialBodySection paragraphs={MATERIAL_CONTENT[slug]?.body ?? []} />
-        <MaterialFaqSection faqs={MATERIAL_CONTENT[slug]?.faqs ?? []} cta={MATERIAL_CONTENT[slug]?.cta ?? ""} />
+        <MaterialFaqSection faqs={MATERIAL_CONTENT[slug]?.faqs ?? []} cta={withLivePhone(MATERIAL_CONTENT[slug]?.cta ?? "", settings.primaryPhone)} />
 
         <RequirementForm
           eyebrow={content.ctaEyebrow}
@@ -1015,7 +1017,7 @@ export default async function MaterialDetailPage({ params }: PageProps) {
       )}
 
       <MaterialBodySection paragraphs={MATERIAL_CONTENT[materialSlug]?.body ?? []} />
-      <MaterialFaqSection faqs={MATERIAL_CONTENT[materialSlug]?.faqs ?? []} cta={MATERIAL_CONTENT[materialSlug]?.cta ?? ""} />
+      <MaterialFaqSection faqs={MATERIAL_CONTENT[materialSlug]?.faqs ?? []} cta={withLivePhone(MATERIAL_CONTENT[materialSlug]?.cta ?? "", settings.primaryPhone)} />
 
       {/* =========================================================
           CITY COVERAGE

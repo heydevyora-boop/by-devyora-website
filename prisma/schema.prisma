@@ -625,3 +625,27 @@ model City {
 
   @@map("cities")
 }
+
+// ----------------------------------------------------------------------------
+// GLOBAL SETTINGS — a single settings row (id is always "default") holding
+// the site-wide contact details shown in the header, footer, contact page,
+// enquiry emails and structured data. Edited from /admin/contact-settings.
+// ----------------------------------------------------------------------------
+
+model GlobalSetting {
+  id String @id @default("default")
+
+  primaryPhone    String
+  whatsappNumber  String?
+  secondaryPhone  String?
+  email           String
+  address         String
+  facebookUrl     String?
+  instagramUrl    String?
+  linkedinUrl     String?
+  youtubeUrl      String?
+
+  updatedAt DateTime @updatedAt
+
+  @@map("global_settings")
+}
