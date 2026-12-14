@@ -132,11 +132,11 @@ a {
 
 /* GRC/FRP hero landing (components/site/product-hero-landing.tsx) — the
    "Start Your Project" card floats over the lower-right of the hero photo
-   on desktop/tablet, like a card lifted off the image. Below 860px there
-   isn't room for that without crowding the photo, so it drops back into
-   normal flow as a full-width block underneath — same breakpoint as
-   .grid-stack-tablet elsewhere on this page. */
-@media (max-width: 860px) {
+   on desktop AND tablet (real tablets measure 768px+, so they keep this
+   exact look). Only below 640px — phone width, where the image itself is
+   too narrow for a right-hand card to stay wide enough to read — does it
+   drop back into normal flow as a full-width block underneath. */
+@media (max-width: 640px) {
   .hero-form-card-float {
     position: static !important;
     width: 100% !important;
