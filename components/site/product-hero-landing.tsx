@@ -27,19 +27,20 @@ import { PRODUCT_HERO_CONTENT } from "@/lib/product-hero-content";
  * (currently just GRC Planters), whose fallback material photo carries
  * generic material-level copy that doesn't fit the specific product.
  *
- * The hero photo is full-bleed (edge-to-edge, same 100vw/negative-margin
- * technique TypeHeroImage uses elsewhere) with its aspect-ratio box
- * matched to each image's own native ratio — 4/3 for the two Jharokha
- * photos, 16/9 for every other one — so object-fit: cover fills the box
- * exactly with no letterboxing and (per measured pixel dimensions) crops
- * at most ~1%, nowhere near the baked-in text's margin from the frame.
+ * The hero photo sits in the normal page content column (not full-bleed —
+ * tried edge-to-edge once, the client asked for the contained width back)
+ * with its aspect-ratio box matched to each image's own native ratio —
+ * 4/3 for the two Jharokha photos, 16/9 for every other one — so
+ * object-fit: cover fills the box exactly with no letterboxing and (per
+ * measured pixel dimensions) crops at most ~1%, nowhere near the baked-in
+ * text's margin from the frame.
  *
  * The "Start Your Project" card floats over the image's lower-right —
  * every sampled photo in this set keeps that corner clear (the baked-in
- * text block is always bottom-left) — anchored by a fixed `bottom`
- * offset off the image's own bottom edge (not a % of some taller combined
- * wrapper), so the overhang is identical at every viewport width instead
- * of landing flush against the image on some screens and not others.
+ * text block is always bottom-left) — inset a fixed amount from the
+ * image's own bottom edge (not a % of some taller combined wrapper, and
+ * not hanging past the edge), so there's always a clean margin between
+ * the card and the photo's bottom, identical at every viewport width.
  *
  * The stats/testimonial strip below uses a neutral placeholder avatar
  * icon (not a real photo) and a role-based, non-identifying attribution —
@@ -104,15 +105,15 @@ export function ProductHeroLanding({
     background: theme.color.bg,
     color: theme.color.ink,
     fontFamily: "inherit",
-    fontSize: 14,
-    padding: "11px 13px",
+    fontSize: 13,
+    padding: "9px 11px",
   };
 
   const cardChromeStyle: React.CSSProperties = {
     background: theme.color.bg,
     border: `1px solid ${theme.color.border}`,
     boxShadow: "0 24px 60px rgba(18,17,16,0.14)",
-    padding: "clamp(22px, 3vw, 32px)",
+    padding: "clamp(18px, 2.4vw, 26px)",
     scrollMarginTop: 100,
   };
 
@@ -122,20 +123,20 @@ export function ProductHeroLanding({
         style={{
           fontFamily: theme.font.serif,
           fontWeight: 400,
-          fontSize: 24,
-          margin: "0 0 6px",
+          fontSize: 21,
+          margin: "0 0 5px",
         }}
       >
         Start Your Project
       </h3>
-      <p style={{ fontSize: 12.5, color: theme.color.muted, margin: "0 0 18px" }}>
+      <p style={{ fontSize: 12, color: theme.color.muted, margin: "0 0 15px" }}>
         Get in touch with our team.
       </p>
 
       <form
         action="/contact"
         method="GET"
-        style={{ display: "flex", flexDirection: "column", gap: 14 }}
+        style={{ display: "flex", flexDirection: "column", gap: 11 }}
       >
         <div>
           <label htmlFor={`${idPrefix}-hero-name`} style={fieldLabelStyle}>
@@ -187,7 +188,7 @@ export function ProductHeroLanding({
             border: "none",
             background: theme.color.ink,
             color: theme.color.onDark,
-            padding: "14px 20px",
+            padding: "12px 18px",
             fontSize: 10,
             letterSpacing: "0.18em",
             textTransform: "uppercase",
@@ -244,20 +245,13 @@ export function ProductHeroLanding({
         </div>
       )}
 
-      {/* HERO IMAGE — full-bleed edge-to-edge, nothing left showing on
-          either side. The floating "Start Your Project" card (when the
+      {/* HERO IMAGE — sized to the normal page content column (not
+          full-bleed). The floating "Start Your Project" card (when the
           photo has its own baked-in headline, so the corner is safe) lives
-          inside this same full-width box, anchored to a fixed offset off
-          ITS bottom edge — see the file-level comment for why. */}
+          inside this same box, inset a fixed amount off ITS bottom edge —
+          see the file-level comment for why. */}
       {image && (
-        <div
-          style={{
-            position: "relative",
-            width: "100vw",
-            marginLeft: "calc(50% - 50vw)",
-            marginRight: "calc(50% - 50vw)",
-          }}
-        >
+        <div style={{ position: "relative" }}>
           <div
             style={{
               position: "relative",
@@ -270,7 +264,7 @@ export function ProductHeroLanding({
               src={image.url}
               alt={image.alt}
               fill
-              sizes="100vw"
+              sizes="(max-width: 860px) 100vw, 80vw"
               style={{ objectFit: "cover" }}
               priority
             />
@@ -282,9 +276,9 @@ export function ProductHeroLanding({
               className="hero-form-card-float"
               style={{
                 position: "absolute",
-                bottom: "-32px",
-                right: "clamp(16px, 4vw, 48px)",
-                width: "min(380px, 42vw)",
+                bottom: "28px",
+                right: "clamp(16px, 3vw, 36px)",
+                width: "min(320px, 34%)",
                 ...cardChromeStyle,
               }}
             >
@@ -312,16 +306,13 @@ export function ProductHeroLanding({
         </div>
       )}
 
-      {/* CTA row — pushed down far enough to clear the floating card's
-          fixed 32px overhang past the image, plus a clean visual gap, so
-          the card never touches/crowds these buttons. */}
       <div
         style={{
           display: "flex",
           flexWrap: "wrap",
           gap: 14,
           background: theme.color.bg,
-          padding: hasOwnHeadline ? "64px 0 0" : "20px 0 0",
+          padding: "20px 0 0",
         }}
       >
         <PrimaryButton href={`#${formId}`}>Enquire Now →</PrimaryButton>
