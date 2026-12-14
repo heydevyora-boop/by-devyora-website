@@ -5,6 +5,13 @@ import { PrimaryButton, SecondaryButton } from "@/components/site/ui";
 import { PRODUCT_TYPE_IMAGES } from "@/lib/product-types";
 import { MATERIAL_NAV_IMAGES } from "@/lib/material-nav";
 import { PRODUCT_HERO_CONTENT } from "@/lib/product-hero-content";
+import {
+  MobileEnquiryModalProvider,
+  MobileEnquiryPencilButton,
+  MobileEnquiryCtaButton,
+  MobileEnquiryModalOverlay,
+} from "@/components/site/mobile-enquiry-modal";
+import { HeroEnquiryForm } from "@/components/site/hero-enquiry-form";
 
 /**
  * Visual, conversion-focused hero + enquiry-form landing section used in
@@ -47,6 +54,19 @@ import { PRODUCT_HERO_CONTENT } from "@/lib/product-hero-content";
  * there's no real photo or name to show yet. Swap PLACEHOLDER_AVATAR for
  * a real <Image> once the client supplies an actual customer photo (and,
  * optionally, a real name/role to replace TESTIMONIAL.attribution).
+ *
+ * `optionThreeMobile` (currently set only for FRP Pillars, as a one-page
+ * trial — see app/(site)/products/[slug]/page.tsx) swaps the mobile/tablet
+ * (<1024px) presentation for the "floating pencil button + modal + trust
+ * block" layout, while `desktopMarkup` below — the exact unchanged existing
+ * render — still backs every page at ≥1024px, and backs every OTHER page at
+ * every width (the prop defaults to false, so nothing else is touched).
+ * Both trees render on the server either way; CSS (`.hero-option3-*-wrap`
+ * in globals.css) shows only one, to avoid a client/server hydration branch
+ * on viewport width. The modal and the desktop floating card both render
+ * the same <HeroEnquiryForm> component (with different `idPrefix`es, so
+ * their DOM ids never collide while both exist on the page at once) —
+ * never a second, separately-defined form.
  */
 
 const JHAROKHA_ASPECT_RATIO_SLUGS = new Set(["grc-jharokha", "frp-jharokha"]);
@@ -69,12 +89,14 @@ export function ProductHeroLanding({
   materialSlug,
   materialLabel,
   idPrefix,
+  optionThreeMobile = false,
 }: {
   typeSlug: string;
   typeName: string;
   materialSlug: string;
   materialLabel: string;
   idPrefix: string;
+  optionThreeMobile?: boolean;
 }) {
   const ownImage = PRODUCT_TYPE_IMAGES[typeSlug];
   const materialUrl = MATERIAL_NAV_IMAGES[materialSlug];
@@ -87,27 +109,7 @@ export function ProductHeroLanding({
   const imageAspectRatio = JHAROKHA_ASPECT_RATIO_SLUGS.has(typeSlug) ? "4/3" : "16/9";
   const copy = PRODUCT_HERO_CONTENT[typeSlug];
   const formId = `${idPrefix}-start-project`;
-
-  const fieldLabelStyle: React.CSSProperties = {
-    display: "block",
-    marginBottom: 6,
-    fontSize: 9,
-    letterSpacing: "0.2em",
-    textTransform: "uppercase",
-    color: theme.color.accent,
-  };
-
-  const fieldInputStyle: React.CSSProperties = {
-    width: "100%",
-    boxSizing: "border-box",
-    border: `1px solid ${theme.color.border}`,
-    outline: "none",
-    background: theme.color.bg,
-    color: theme.color.ink,
-    fontFamily: "inherit",
-    fontSize: 13,
-    padding: "9px 11px",
-  };
+  const heroFormSource = `${typeName} — Quick Enquiry`;
 
   const cardChromeStyle: React.CSSProperties = {
     background: theme.color.bg,
@@ -117,93 +119,7 @@ export function ProductHeroLanding({
     scrollMarginTop: 100,
   };
 
-  const formCardInner = (
-    <>
-      <h3
-        style={{
-          fontFamily: theme.font.serif,
-          fontWeight: 400,
-          fontSize: 21,
-          margin: "0 0 5px",
-        }}
-      >
-        Start Your Project
-      </h3>
-      <p style={{ fontSize: 12, color: theme.color.muted, margin: "0 0 15px" }}>
-        Get in touch with our team.
-      </p>
-
-      <form
-        action="/contact"
-        method="GET"
-        style={{ display: "flex", flexDirection: "column", gap: 11 }}
-      >
-        <div>
-          <label htmlFor={`${idPrefix}-hero-name`} style={fieldLabelStyle}>
-            Your Name
-          </label>
-          <input
-            id={`${idPrefix}-hero-name`}
-            name="name"
-            type="text"
-            placeholder="Your name"
-            autoComplete="name"
-            required
-            style={fieldInputStyle}
-          />
-        </div>
-
-        <div>
-          <label htmlFor={`${idPrefix}-hero-email`} style={fieldLabelStyle}>
-            Your Email
-          </label>
-          <input
-            id={`${idPrefix}-hero-email`}
-            name="email"
-            type="email"
-            placeholder="you@example.com"
-            autoComplete="email"
-            required
-            style={fieldInputStyle}
-          />
-        </div>
-
-        <div>
-          <label htmlFor={`${idPrefix}-hero-requirements`} style={fieldLabelStyle}>
-            Your Project Details
-          </label>
-          <textarea
-            id={`${idPrefix}-hero-requirements`}
-            name="requirements"
-            placeholder="Tell us about your project, dimensions, quantity or requirements..."
-            required
-            rows={3}
-            style={{ ...fieldInputStyle, resize: "vertical", lineHeight: 1.5 }}
-          />
-        </div>
-
-        <button
-          type="submit"
-          style={{
-            border: "none",
-            background: theme.color.ink,
-            color: theme.color.onDark,
-            padding: "12px 18px",
-            fontSize: 10,
-            letterSpacing: "0.18em",
-            textTransform: "uppercase",
-            cursor: "pointer",
-            fontFamily: "inherit",
-            marginTop: 2,
-          }}
-        >
-          Get a Quote →
-        </button>
-      </form>
-    </>
-  );
-
-  return (
+  const desktopMarkup = (
     <section style={{ marginBottom: "clamp(40px, 6vw, 72px)" }}>
       {!hasOwnHeadline && copy && (
         <div style={{ marginBottom: 20 }}>
@@ -282,7 +198,7 @@ export function ProductHeroLanding({
                 ...cardChromeStyle,
               }}
             >
-              {formCardInner}
+              <HeroEnquiryForm idPrefix={`${idPrefix}-hero`} source={heroFormSource} />
             </div>
           )}
         </div>
@@ -302,7 +218,7 @@ export function ProductHeroLanding({
             ...cardChromeStyle,
           }}
         >
-          {formCardInner}
+          <HeroEnquiryForm idPrefix={`${idPrefix}-hero`} source={heroFormSource} />
         </div>
       )}
 
@@ -422,5 +338,169 @@ export function ProductHeroLanding({
         </div>
       </div>
     </section>
+  );
+
+  if (!optionThreeMobile) {
+    return desktopMarkup;
+  }
+
+  return (
+    <>
+      <div className="hero-option3-desktop-wrap">{desktopMarkup}</div>
+
+      {/* =======================================================
+          OPTION 3 — mobile/tablet (<1024px) trial layout.
+          Order: hero image (edge-to-edge) with floating pencil button →
+          trust block → reviews → full-width "Enquire Now" CTA. All three
+          triggers (pencil button, bottom CTA) open the one shared modal,
+          which renders the same <HeroEnquiryForm> component used by the
+          desktop floating card above — never a second, separate form.
+      ======================================================= */}
+      <div className="hero-option3-mobile-wrap" style={{ marginBottom: "clamp(32px, 6vw, 56px)" }}>
+        <MobileEnquiryModalProvider>
+          {image && (
+            <div style={{ position: "relative" }}>
+              <div
+                style={{
+                  position: "relative",
+                  width: "100vw",
+                  marginLeft: "calc(50% - 50vw)",
+                  marginRight: "calc(50% - 50vw)",
+                  aspectRatio: imageAspectRatio,
+                  overflow: "hidden",
+                  background: theme.color.mutedBg,
+                }}
+              >
+                <Image
+                  src={image.url}
+                  alt={image.alt}
+                  fill
+                  sizes="100vw"
+                  style={{ objectFit: "cover" }}
+                  priority
+                />
+
+                {/* Only the no-dedicated-photo fallback needs an overlay —
+                    every dedicated type photo already bakes its own
+                    headline into the image (see file-level comment). */}
+                {!hasOwnHeadline && copy && (
+                  <div
+                    style={{
+                      position: "absolute",
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      padding: "28px 20px 24px",
+                      background: "linear-gradient(transparent, rgba(18,17,16,0.65))",
+                      color: "#FFFFFF",
+                    }}
+                  >
+                    <h2
+                      style={{
+                        fontFamily: theme.font.serif,
+                        fontWeight: 400,
+                        fontSize: "clamp(26px, 7vw, 34px)",
+                        lineHeight: 1.05,
+                        margin: "0 0 6px",
+                      }}
+                    >
+                      {copy.headline}
+                    </h2>
+                    <p style={{ fontSize: 13.5, lineHeight: 1.4, margin: 0, maxWidth: "34ch", opacity: 0.9 }}>
+                      {copy.tagline}
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              <div style={{ position: "absolute", right: 18, bottom: -24, zIndex: 2 }}>
+                <MobileEnquiryPencilButton />
+              </div>
+            </div>
+          )}
+
+          {/* TRUST BLOCK */}
+          <div
+            style={{
+              background: theme.color.bg,
+              border: `1px solid ${theme.color.border}`,
+              boxShadow: "0 16px 36px rgba(18,17,16,0.1)",
+              marginTop: image ? -20 : 24,
+              marginBottom: 28,
+              padding: "20px 8px",
+              display: "flex",
+              alignItems: "stretch",
+              justifyContent: "space-around",
+              position: "relative",
+              zIndex: 1,
+            }}
+          >
+            {STATS.map((stat, i) => (
+              <div
+                key={stat.label}
+                style={{
+                  flex: 1,
+                  textAlign: "center",
+                  padding: "0 6px",
+                  borderLeft: i > 0 ? `1px solid ${theme.color.border}` : "none",
+                }}
+              >
+                <stat.icon size={18} strokeWidth={1.5} color={theme.color.accent} style={{ marginBottom: 6 }} />
+                <div style={{ fontFamily: theme.font.serif, fontSize: 17, lineHeight: 1, color: theme.color.ink }}>
+                  {stat.value}
+                </div>
+                <div
+                  style={{
+                    fontSize: 9,
+                    letterSpacing: "0.04em",
+                    color: theme.color.muted,
+                    marginTop: 4,
+                    lineHeight: 1.3,
+                  }}
+                >
+                  {stat.label}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* REVIEWS — the same honest, non-fabricated testimonial as the
+              desktop strip (a real numbered Google rating isn't wired up
+              here, so none is shown — see file-level comment). */}
+          <div style={{ padding: "0 20px 28px", textAlign: "center" }}>
+            <div style={{ display: "flex", justifyContent: "center", gap: 2, marginBottom: 10 }} aria-hidden>
+              {Array.from({ length: 5 }).map((_, i) => (
+                <Star key={i} size={15} fill={theme.color.accent} color={theme.color.accent} />
+              ))}
+            </div>
+            <p
+              style={{
+                fontFamily: theme.font.serif,
+                fontSize: 15,
+                fontStyle: "italic",
+                lineHeight: 1.5,
+                color: theme.color.ink,
+                margin: "0 auto 8px",
+                maxWidth: "36ch",
+              }}
+            >
+              “{TESTIMONIAL.quote}”
+            </p>
+            <div style={{ fontSize: 10, letterSpacing: "0.1em", textTransform: "uppercase", color: theme.color.accent }}>
+              — {TESTIMONIAL.attribution}
+            </div>
+          </div>
+
+          {/* BOTTOM CTA */}
+          <div style={{ padding: "0 20px 8px" }}>
+            <MobileEnquiryCtaButton />
+          </div>
+
+          <MobileEnquiryModalOverlay>
+            <HeroEnquiryForm idPrefix={`${idPrefix}-hero-modal`} source={heroFormSource} />
+          </MobileEnquiryModalOverlay>
+        </MobileEnquiryModalProvider>
+      </div>
+    </>
   );
 }

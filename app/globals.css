@@ -144,6 +144,27 @@ a {
   }
 }
 
+/* Option 3 mobile/tablet trial layout (currently FRP Pillars only — see
+   ProductHeroLanding's `optionThreeMobile` prop). Both the existing desktop
+   markup and the new floating-pencil-button/modal markup render on the
+   server either way; this just shows one, at the 1024px cutoff the brief
+   specifies, so there's no client-side viewport check and no hydration
+   mismatch. Every other GRC/FRP page never gets these classes at all. */
+.hero-option3-desktop-wrap {
+  display: none;
+}
+.hero-option3-mobile-wrap {
+  display: block;
+}
+@media (min-width: 1024px) {
+  .hero-option3-desktop-wrap {
+    display: block;
+  }
+  .hero-option3-mobile-wrap {
+    display: none;
+  }
+}
+
 /* Materials listing "all systems" grid (app/(site)/materials/page.tsx) — a
    fixed 3-column grid that's comfortable down to tablet width but too
    cramped once a phone-width column drops under ~200px. */

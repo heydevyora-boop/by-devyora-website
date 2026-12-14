@@ -32,6 +32,18 @@ export const createRequirementSchema = z.object({
   source: z.string().max(120).default("website"),
 });
 
+/**
+ * The compact "Start Your Project" card on the GRC/FRP hero landing
+ * (components/site/hero-enquiry-form.tsx) — no phone field by design,
+ * matching that card's existing 3-field layout.
+ */
+export const createHeroQuickEnquirySchema = z.object({
+  name: z.string().min(1, "Name is required").max(160),
+  email: z.string().email("Enter a valid email address"),
+  requirements: z.string().min(1, "Please tell us about your project").max(4000),
+  source: z.string().max(120).default("website"),
+});
+
 export const updateEnquiryStatusSchema = z.object({
   id: z.string().cuid(),
   status: enquiryStatusSchema,
@@ -59,6 +71,7 @@ export const enquiryListQuerySchema = z.object({
 
 export type CreateEnquiryInput = z.infer<typeof createEnquirySchema>;
 export type CreateRequirementInput = z.infer<typeof createRequirementSchema>;
+export type CreateHeroQuickEnquiryInput = z.infer<typeof createHeroQuickEnquirySchema>;
 export type UpdateEnquiryStatusInput = z.infer<typeof updateEnquiryStatusSchema>;
 export type AssignEnquiryInput = z.infer<typeof assignEnquirySchema>;
 export type AddFollowUpNoteInput = z.infer<typeof addFollowUpNoteSchema>;

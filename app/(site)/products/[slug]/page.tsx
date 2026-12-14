@@ -251,6 +251,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
             materialSlug={fallback.materialSlug}
             materialLabel={materialName}
             idPrefix={slug}
+            optionThreeMobile={fallback.type.slug === "frp-pillars"}
           />
         ) : (
           <TypeHeroImage typeSlug={fallback.type.slug} />
@@ -391,6 +392,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
           materialSlug={typeMatch.materialSlug}
           materialLabel={product.material.name}
           idPrefix={product.slug}
+          optionThreeMobile={typeMatch.type.slug === "frp-pillars"}
         />
       ) : (
         <ProductDetailInteractive
