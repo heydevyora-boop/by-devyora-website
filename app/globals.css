@@ -144,12 +144,14 @@ a {
   }
 }
 
-/* Option 3 mobile/tablet trial layout (currently FRP Pillars only — see
-   ProductHeroLanding's `optionThreeMobile` prop). Both the existing desktop
-   markup and the new floating-pencil-button/modal markup render on the
-   server either way; this just shows one, at the 1024px cutoff the brief
-   specifies, so there's no client-side viewport check and no hydration
-   mismatch. Every other GRC/FRP page never gets these classes at all. */
+/* Option 3 mobile/tablet layout — every product page (every material, not
+   just GRC/FRP): floating pencil button + trust/review strip + bottom
+   "Enquire Now" CTA, all opening one shared modal. `.hero-option3-desktop-wrap`
+   hides GRC/FRP's existing desktop hero below 1024px; `.hero-option3-mobile-wrap`
+   hides the new mobile-only additions (pencil button, trust/review/CTA block)
+   at 1024px and up, so desktop stays pixel-identical everywhere. Both trees
+   always render on the server; this just shows one, at the 1024px cutoff,
+   so there's no client-side viewport check and no hydration mismatch. */
 .hero-option3-desktop-wrap {
   display: none;
 }

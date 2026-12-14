@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { theme } from "@/lib/theme";
 import { optimizeImageUrl } from "@/lib/cloudinary-url";
+import { MobileEnquiryPencilButton } from "@/components/site/mobile-enquiry-modal";
 
 type Variant = {
   id: string;
@@ -29,6 +30,10 @@ type ProductDetailInteractiveProps = {
   productName: string;
   images: ProductImage[];
   variants: Variant[];
+  /** Overlays the floating "Start your project" pencil button on the main
+   * image, mobile/tablet only (<1024px) — must be rendered inside a
+   * <MobileEnquiryModalProvider>. See option-three-mobile-extras.tsx. */
+  withMobileEnquiry?: boolean;
 };
 
 function formatPrice(price: string | null, currency: string) {
@@ -37,7 +42,7 @@ function formatPrice(price: string | null, currency: string) {
   return new Intl.NumberFormat("en-IN", { style: "currency", currency, maximumFractionDigits: 0 }).format(n);
 }
 
-export function ProductDetailInteractive({ productName, images, variants }: ProductDetailInteractiveProps) {
+export function ProductDetailInteractive({ productName, images, variants, withMobileEnquiry = false }: ProductDetailInteractiveProps) {
   const defaultVariant = variants.find((v) => v.isDefault) ?? variants[0];
   const [selectedVariantId, setSelectedVariantId] = useState<string | undefined>(defaultVariant?.id);
   const selectedVariant = variants.find((v) => v.id === selectedVariantId);
@@ -55,7 +60,7 @@ export function ProductDetailInteractive({ productName, images, variants }: Prod
     <div className="grid-stack-tablet" style={{ display: "grid", gridTemplateColumns: "1.2fr 1fr", gap: "clamp(28px, 5vw, 64px)" }}>
       {/* Gallery */}
       <div>
-        <div style={{ aspectRatio: "4/3", background: theme.color.mutedBg, border: `1px solid ${theme.color.border}`, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 12 }}>
+        <div style={{ position: "relative", aspectRatio: "4/3", background: theme.color.mutedBg, border: `1px solid ${theme.color.border}`, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 12 }}>
           {current.url ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -67,6 +72,11 @@ export function ProductDetailInteractive({ productName, images, variants }: Prod
             />
           ) : (
             <span style={{ fontSize: 10, letterSpacing: "0.3em", textTransform: "uppercase", color: theme.color.faint }}>{productName}</span>
+          )}
+          {withMobileEnquiry && current.url && (
+            <div className="hero-option3-mobile-wrap" style={{ position: "absolute", right: 12, bottom: 12, zIndex: 2 }}>
+              <MobileEnquiryPencilButton />
+            </div>
           )}
         </div>
         {shownImages.length > 1 && (

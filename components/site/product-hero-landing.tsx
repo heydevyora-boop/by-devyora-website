@@ -5,13 +5,9 @@ import { PrimaryButton, SecondaryButton } from "@/components/site/ui";
 import { PRODUCT_TYPE_IMAGES } from "@/lib/product-types";
 import { MATERIAL_NAV_IMAGES } from "@/lib/material-nav";
 import { PRODUCT_HERO_CONTENT } from "@/lib/product-hero-content";
-import {
-  MobileEnquiryModalProvider,
-  MobileEnquiryPencilButton,
-  MobileEnquiryCtaButton,
-  MobileEnquiryModalOverlay,
-} from "@/components/site/mobile-enquiry-modal";
+import { MobileEnquiryModalProvider, MobileEnquiryPencilButton } from "@/components/site/mobile-enquiry-modal";
 import { HeroEnquiryForm } from "@/components/site/hero-enquiry-form";
+import { OptionThreeMobileExtras } from "@/components/site/option-three-mobile-extras";
 
 /**
  * Visual, conversion-focused hero + enquiry-form landing section used in
@@ -413,92 +409,13 @@ export function ProductHeroLanding({
                 )}
               </div>
 
-              <div style={{ position: "absolute", right: 18, bottom: -24, zIndex: 2 }}>
+              <div style={{ position: "absolute", right: 18, bottom: 20, zIndex: 2 }}>
                 <MobileEnquiryPencilButton />
               </div>
             </div>
           )}
 
-          {/* TRUST BLOCK */}
-          <div
-            style={{
-              background: theme.color.bg,
-              border: `1px solid ${theme.color.border}`,
-              boxShadow: "0 16px 36px rgba(18,17,16,0.1)",
-              marginTop: image ? -20 : 24,
-              marginBottom: 28,
-              padding: "20px 8px",
-              display: "flex",
-              alignItems: "stretch",
-              justifyContent: "space-around",
-              position: "relative",
-              zIndex: 1,
-            }}
-          >
-            {STATS.map((stat, i) => (
-              <div
-                key={stat.label}
-                style={{
-                  flex: 1,
-                  textAlign: "center",
-                  padding: "0 6px",
-                  borderLeft: i > 0 ? `1px solid ${theme.color.border}` : "none",
-                }}
-              >
-                <stat.icon size={18} strokeWidth={1.5} color={theme.color.accent} style={{ marginBottom: 6 }} />
-                <div style={{ fontFamily: theme.font.serif, fontSize: 17, lineHeight: 1, color: theme.color.ink }}>
-                  {stat.value}
-                </div>
-                <div
-                  style={{
-                    fontSize: 9,
-                    letterSpacing: "0.04em",
-                    color: theme.color.muted,
-                    marginTop: 4,
-                    lineHeight: 1.3,
-                  }}
-                >
-                  {stat.label}
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* REVIEWS — the same honest, non-fabricated testimonial as the
-              desktop strip (a real numbered Google rating isn't wired up
-              here, so none is shown — see file-level comment). */}
-          <div style={{ padding: "0 20px 28px", textAlign: "center" }}>
-            <div style={{ display: "flex", justifyContent: "center", gap: 2, marginBottom: 10 }} aria-hidden>
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Star key={i} size={15} fill={theme.color.accent} color={theme.color.accent} />
-              ))}
-            </div>
-            <p
-              style={{
-                fontFamily: theme.font.serif,
-                fontSize: 15,
-                fontStyle: "italic",
-                lineHeight: 1.5,
-                color: theme.color.ink,
-                margin: "0 auto 8px",
-                maxWidth: "36ch",
-              }}
-            >
-              “{TESTIMONIAL.quote}”
-            </p>
-            <div style={{ fontSize: 10, letterSpacing: "0.1em", textTransform: "uppercase", color: theme.color.accent }}>
-              — {TESTIMONIAL.attribution}
-            </div>
-          </div>
-
-          {/* BOTTOM CTA */}
-          <div style={{ padding: "0 20px 8px" }}>
-            <MobileEnquiryCtaButton />
-          </div>
-
-          <MobileEnquiryModalOverlay>
-            <HeroEnquiryForm idPrefix={`${idPrefix}-hero-modal`} source={heroFormSource} />
-          </MobileEnquiryModalOverlay>
+          <OptionThreeMobileExtras idPrefix={idPrefix} heroFormSource={heroFormSource} imagePresent={Boolean(image)} />
         </MobileEnquiryModalProvider>
       </div>
     </>

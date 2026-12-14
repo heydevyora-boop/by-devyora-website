@@ -13,6 +13,7 @@ import { ProductLink } from "@/components/site/product-link";
 import { RequirementForm } from "@/components/site/requirement-form";
 import { ProductHeroLanding } from "@/components/site/product-hero-landing";
 import { CityCoverage } from "@/components/site/city-coverage";
+import { OptionThreeMobileExtras, MobileEnquiryModalProvider, MobileEnquiryPencilButton } from "@/components/site/option-three-mobile-extras";
 import {
   ALL_PRODUCT_TYPE_SLUGS,
   findProductTypeBySlug,
@@ -94,7 +95,13 @@ function formatBytes(bytes: number) {
  * rendering it a second time down here as well would just duplicate it.
  * Renders nothing when a type has no photo yet (most don't).
  */
-function TypeHeroImage({ typeSlug }: { typeSlug: string | undefined }) {
+function TypeHeroImage({
+  typeSlug,
+  withMobileEnquiry = false,
+}: {
+  typeSlug: string | undefined;
+  withMobileEnquiry?: boolean;
+}) {
   const image = typeSlug ? PRODUCT_TYPE_IMAGES[typeSlug] : undefined;
   if (!image) return null;
 
@@ -118,6 +125,11 @@ function TypeHeroImage({ typeSlug }: { typeSlug: string | undefined }) {
         sizes="100vw"
         style={{ objectFit: "cover", objectPosition: "center" }}
       />
+      {withMobileEnquiry && (
+        <div className="hero-option3-mobile-wrap" style={{ position: "absolute", right: 18, bottom: 20, zIndex: 2 }}>
+          <MobileEnquiryPencilButton />
+        </div>
+      )}
     </div>
   );
 }
@@ -251,10 +263,17 @@ export default async function ProductDetailPage({ params }: PageProps) {
             materialSlug={fallback.materialSlug}
             materialLabel={materialName}
             idPrefix={slug}
-            optionThreeMobile={fallback.type.slug === "frp-pillars"}
+            optionThreeMobile
           />
         ) : (
-          <TypeHeroImage typeSlug={fallback.type.slug} />
+          <MobileEnquiryModalProvider>
+            <TypeHeroImage typeSlug={fallback.type.slug} withMobileEnquiry />
+            <OptionThreeMobileExtras
+              idPrefix={slug}
+              heroFormSource={`${fallback.type.name} — Quick Enquiry`}
+              imagePresent={Boolean(PRODUCT_TYPE_IMAGES[fallback.type.slug])}
+            />
+          </MobileEnquiryModalProvider>
         )}
 
         <TypeBodySection paragraphs={fallbackTypeContent?.body ?? []} />
@@ -392,25 +411,33 @@ export default async function ProductDetailPage({ params }: PageProps) {
           materialSlug={typeMatch.materialSlug}
           materialLabel={product.material.name}
           idPrefix={product.slug}
-          optionThreeMobile={typeMatch.type.slug === "frp-pillars"}
+          optionThreeMobile
         />
       ) : (
-        <ProductDetailInteractive
-          productName={product.name}
-          images={galleryImages}
-          variants={product.variants.map((v) => ({
-            id: v.id,
-            sku: v.sku,
-            name: v.name,
-            size: v.size,
-            finish: v.finish,
-            color: v.color,
-            price: v.price ? v.price.toString() : null,
-            currency: v.currency,
-            inStock: v.inStock,
-            isDefault: v.isDefault,
-          }))}
-        />
+        <MobileEnquiryModalProvider>
+          <ProductDetailInteractive
+            productName={product.name}
+            images={galleryImages}
+            variants={product.variants.map((v) => ({
+              id: v.id,
+              sku: v.sku,
+              name: v.name,
+              size: v.size,
+              finish: v.finish,
+              color: v.color,
+              price: v.price ? v.price.toString() : null,
+              currency: v.currency,
+              inStock: v.inStock,
+              isDefault: v.isDefault,
+            }))}
+            withMobileEnquiry
+          />
+          <OptionThreeMobileExtras
+            idPrefix={product.slug}
+            heroFormSource={`${product.name} — Quick Enquiry`}
+            imagePresent={galleryImages.length > 0}
+          />
+        </MobileEnquiryModalProvider>
       )}
 
       <TypeBodySection paragraphs={bodyParagraphs} />
