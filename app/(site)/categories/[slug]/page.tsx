@@ -6,6 +6,7 @@ import { theme, pagePadX } from "@/lib/theme";
 import { ImagePlaceholder, Eyebrow } from "@/components/site/ui";
 import { ProductLink } from "@/components/site/product-link";
 import { buildMetadata } from "@/lib/seo";
+import { withoutSampleSuffix } from "@/lib/product-types";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 
 type PageProps = { params: Promise<{ slug: string }> };
@@ -75,10 +76,10 @@ export default async function CategoryPage({ params }: PageProps) {
       ) : (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(240px, 100%), 1fr))", gap: "clamp(20px, 3vw, 32px)" }}>
           {category.products.map((p) => (
-            <ProductLink key={p.id} href={`/products/${p.slug}`} title={p.name} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-              <ImagePlaceholder label={p.name} />
+            <ProductLink key={p.id} href={`/products/${p.slug}`} title={withoutSampleSuffix(p.name)} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+              <ImagePlaceholder label={withoutSampleSuffix(p.name)} />
               <div style={{ fontSize: 10, letterSpacing: "0.2em", textTransform: "uppercase", color: theme.color.accent }}>{p.material.name}</div>
-              <span style={{ fontFamily: theme.font.serif, fontSize: 20 }}>{p.name}</span>
+              <span style={{ fontFamily: theme.font.serif, fontSize: 20 }}>{withoutSampleSuffix(p.name)}</span>
               {p.shortDescription && <span style={{ fontSize: 12, color: theme.color.muted }}>{p.shortDescription}</span>}
             </ProductLink>
           ))}

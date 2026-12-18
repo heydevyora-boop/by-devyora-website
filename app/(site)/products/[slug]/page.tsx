@@ -61,11 +61,11 @@ export async function generateMetadata({
     return buildMetadata({
       // Only overrides the <title> tag — the on-page H1 stays product.name so
       // it never drifts from breadcrumbs, nav or "<Name> in <City>" pages.
-      title: PRODUCT_TYPE_CONTENT[typeSlug]?.title ?? product.name,
+      title: PRODUCT_TYPE_CONTENT[typeSlug]?.title ?? withoutSampleSuffix(product.name),
       description:
         typeSeo ??
         product.shortDescription ??
-        `Premium ${product.name} By Devyora. Custom-made to your drawings with lasting quality for residential and commercial projects across India.`,
+        `Premium ${withoutSampleSuffix(product.name)} By Devyora. Custom-made to your drawings with lasting quality for residential and commercial projects across India.`,
       path: `/products/${product.slug}`,
       image: product.images[0]?.url ?? undefined,
       type: "product",
@@ -318,6 +318,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
   // result compared to every other product page, where the photo IS the
   // top hero. Feed the type photo into the gallery itself when there's no
   // real upload yet, so it renders in the normal top position instead.
+  const displayName = withoutSampleSuffix(product.name);
   const typeMatch = findProductTypeBySlug(product.slug);
   const typeSlug = typeMatch?.type.slug;
   const typeImage = typeSlug ? PRODUCT_TYPE_IMAGES[typeSlug] : undefined;
@@ -358,7 +359,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
     >
       <JsonLd
         data={productJsonLd({
-          name: product.name,
+          name: displayName,
           description: product.description ?? product.shortDescription,
           slug: product.slug,
           image: product.images[0]?.url ?? null,
@@ -388,7 +389,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
                 },
               ]
             : []),
-          { name: product.name, path: `/products/${product.slug}` },
+          { name: displayName, path: `/products/${product.slug}` },
         ]}
       />
 
@@ -402,7 +403,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
           margin: "0 0 12px",
         }}
       >
-        {product.name}
+        {displayName}
       </h1>
       <p
         style={{
@@ -415,7 +416,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
       >
         {typeSeo ||
           product.shortDescription ||
-          `Premium ${product.name} crafted By Devyora — custom architectural elements made precisely to your drawings. Designed for durability, refined detailing and seamless installation across residential, commercial and restoration projects.`}
+          `Premium ${displayName} crafted By Devyora — custom architectural elements made precisely to your drawings. Designed for durability, refined detailing and seamless installation across residential, commercial and restoration projects.`}
       </p>
 
       {useHeroLanding && typeMatch ? (
@@ -430,7 +431,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
       ) : (
         <MobileEnquiryModalProvider>
           <ProductDetailInteractive
-            productName={product.name}
+            productName={displayName}
             images={galleryImages}
             variants={product.variants.map((v) => ({
               id: v.id,
@@ -448,7 +449,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
           />
           <OptionThreeMobileExtras
             idPrefix={product.slug}
-            heroFormSource={`${product.name} — Quick Enquiry`}
+            heroFormSource={`${displayName} — Quick Enquiry`}
             imagePresent={galleryImages.length > 0}
             testimonial={productTestimonial}
           />
@@ -544,14 +545,14 @@ export default async function ProductDetailPage({ params }: PageProps) {
       <TypeFaqSection faqs={typeContent?.faqs ?? []} cta={withLivePhone(typeContent?.cta ?? "", settings.primaryPhone)} />
 
       <RequirementForm
-        eyebrow={`${product.name} By Devyora`}
-        description={`Share your drawing, reference image, dimensions or project requirement with By Devyora to discuss ${product.name}.`}
+        eyebrow={`${displayName} By Devyora`}
+        description={`Share your drawing, reference image, dimensions or project requirement with By Devyora to discuss ${displayName}.`}
         idPrefix={product.slug}
       />
 
       <CityCoverage
-        label={withoutSampleSuffix(product.name)}
-        entityName={withoutSampleSuffix(product.name)}
+        label={displayName}
+        entityName={displayName}
         basePath={`/products/${product.slug}`}
       />
 
@@ -581,12 +582,12 @@ export default async function ProductDetailPage({ params }: PageProps) {
               <ProductLink
                 key={p.id}
                 href={`/products/${p.slug}`}
-                title={p.name}
+                title={withoutSampleSuffix(p.name)}
                 style={{ display: "flex", flexDirection: "column", gap: 12 }}
               >
-                <ImagePlaceholder label={p.name} />
+                <ImagePlaceholder label={withoutSampleSuffix(p.name)} />
                 <span style={{ fontFamily: theme.font.serif, fontSize: 20 }}>
-                  {p.name}
+                  {withoutSampleSuffix(p.name)}
                 </span>
               </ProductLink>
             ))}

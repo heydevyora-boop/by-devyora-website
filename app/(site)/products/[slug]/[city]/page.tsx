@@ -6,6 +6,14 @@ import { theme, pagePadX } from "@/lib/theme";
 import { buildMetadata } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import { RequirementForm } from "@/components/site/requirement-form";
+import { ProductHeroLanding, TESTIMONIAL_FALLBACK } from "@/components/site/product-hero-landing";
+import {
+  OptionThreeMobileExtras,
+  MobileEnquiryModalProvider,
+  MobileEnquiryPencilButton,
+} from "@/components/site/option-three-mobile-extras";
+import { ReviewRepository } from "@/lib/repositories/review.repository";
+import { MaterialRepository } from "@/lib/repositories/material.repository";
 import {
   ALL_PRODUCT_TYPE_SLUGS,
   findProductTypeBySlug,
@@ -82,15 +90,29 @@ async function resolve(slug: string, locationSlug: string) {
     const heroImage = primary
       ? { url: primary.url, alt: primary.alt ?? product.name }
       : (typeSlug && PRODUCT_TYPE_IMAGES[typeSlug]) || null;
-    return { entityName: withoutSampleSuffix(product.name), location, heroImage };
+    const typeMatch = findProductTypeBySlug(slug);
+    return {
+      entityName: withoutSampleSuffix(product.name),
+      location,
+      heroImage,
+      materialSlug: product.material.slug,
+      materialName: product.material.name,
+      typeSlug: typeMatch?.type.slug ?? null,
+      typeName: typeMatch?.type.name ?? null,
+    };
   }
 
   const fallback = findProductTypeBySlug(slug);
   if (!fallback) return null;
+  const fallbackMaterial = await MaterialRepository.findBySlug(fallback.materialSlug);
   return {
     entityName: fallback.type.name,
     location,
     heroImage: PRODUCT_TYPE_IMAGES[fallback.type.slug] ?? null,
+    materialSlug: fallback.materialSlug,
+    materialName: fallbackMaterial?.name ?? fallback.materialSlug.toUpperCase(),
+    typeSlug: fallback.type.slug,
+    typeName: fallback.type.name,
   };
 }
 
@@ -112,7 +134,16 @@ export default async function ProductCityPage({ params }: PageProps) {
   const resolved = await resolve(slug, locationSlug);
   if (!resolved) notFound();
 
-  const { entityName, location, heroImage } = resolved;
+  const { entityName, location, heroImage, materialSlug, materialName, typeSlug, typeName } = resolved;
+
+  // Same layout as the product's own /products/<slug> page, so a visitor who
+  // lands here from Google gets the identical mobile/tablet experience
+  // (floating enquiry pencil, 25+ years trust strip, review, CTA).
+  const review = await ReviewRepository.findForMaterial(materialSlug);
+  const testimonial = review
+    ? { quote: review.text, attribution: review.customerName, rating: review.rating }
+    : TESTIMONIAL_FALLBACK;
+  const useHeroLanding = Boolean(typeSlug && typeName) && (materialSlug === "grc" || materialSlug === "frp");
 
   return (
     <main
@@ -155,27 +186,50 @@ export default async function ProductCityPage({ params }: PageProps) {
         commercial spaces and restoration projects across {location.name}.
       </p>
 
-      {heroImage && (
-        <div
-          style={{
-            width: "100vw",
-            marginLeft: "calc(50% - 50vw)",
-            marginRight: "calc(50% - 50vw)",
-            aspectRatio: "16/9",
-            overflow: "hidden",
-            position: "relative",
-            background: "#F6F4F1",
-            marginBottom: "clamp(40px, 6vw, 72px)",
-          }}
-        >
-          <Image
-            src={heroImage.url}
-            alt={heroImage.alt}
-            fill
-            sizes="100vw"
-            style={{ objectFit: "cover", objectPosition: "center" }}
+      {useHeroLanding && typeSlug && typeName ? (
+        <ProductHeroLanding
+          typeSlug={typeSlug}
+          typeName={typeName}
+          materialSlug={materialSlug}
+          materialLabel={materialName}
+          idPrefix={`${slug}-${locationSlug}`}
+          optionThreeMobile
+        />
+      ) : (
+        <MobileEnquiryModalProvider>
+          {heroImage && (
+            <div
+              className="type-hero-margin-tight"
+              style={{
+                width: "100vw",
+                marginLeft: "calc(50% - 50vw)",
+                marginRight: "calc(50% - 50vw)",
+                aspectRatio: "16/9",
+                overflow: "hidden",
+                position: "relative",
+                background: "#F6F4F1",
+                marginBottom: "clamp(40px, 6vw, 72px)",
+              }}
+            >
+              <Image
+                src={heroImage.url}
+                alt={heroImage.alt}
+                fill
+                sizes="100vw"
+                style={{ objectFit: "cover", objectPosition: "center" }}
+              />
+              <div className="hero-option3-mobile-wrap" style={{ position: "absolute", right: 18, bottom: 20, zIndex: 2 }}>
+                <MobileEnquiryPencilButton />
+              </div>
+            </div>
+          )}
+          <OptionThreeMobileExtras
+            idPrefix={`${slug}-${locationSlug}`}
+            heroFormSource={`${entityName} in ${location.name} — Quick Enquiry`}
+            imagePresent={Boolean(heroImage)}
+            testimonial={testimonial}
           />
-        </div>
+        </MobileEnquiryModalProvider>
       )}
 
       <RequirementForm

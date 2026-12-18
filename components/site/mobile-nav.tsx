@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { theme } from "@/lib/theme";
 import { TransitionLink } from "./transition-link";
 import { usePageTransition } from "./page-transition";
@@ -23,6 +23,24 @@ type ProductItem = {
   types?: ProductType[];
 };
 
+// Short descriptor shown under each material's name in the stacked rows.
+const PRODUCT_SUBTITLES: Record<string, string> = {
+  grc: "Architectural Elements",
+  frp: "Facade & Forms",
+  terracotta: "Jali & Cladding",
+  wpc: "Decking & Pergolas",
+  uhpc: "Panels & Pillars",
+  marble: "Carved & Inlay",
+  "grg-pop": "Ceilings & Cornices",
+  planters: "Indoor & Outdoor",
+  "wall-art": "Sculptural & Relief",
+  brass: "Antiques & Accents",
+  "handmade-ceramics": "Tiles, Basins & Murals",
+  terrazzo: "Cast & On-Site",
+  "designer-tiles": "Designer Surfaces",
+  basins: "Designer Basins",
+};
+
 export function MobileNav({
   nav,
   products,
@@ -39,7 +57,17 @@ export function MobileNav({
     if (!open) setOpenTypesFor(null);
   }, [open]);
 
-  const selectedProduct = products.find((p) => p.slug === openTypesFor) ?? null;
+  const rowRefs = useRef<Record<string, HTMLDivElement | null>>({});
+
+  // Bring the opened material to the top of the menu so its products are
+  // fully in view right under it, not pushed below the fold.
+  useEffect(() => {
+    if (!openTypesFor) return;
+    const timer = window.setTimeout(() => {
+      rowRefs.current[openTypesFor]?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 60);
+    return () => window.clearTimeout(timer);
+  }, [openTypesFor]);
   const [query, setQuery] = useState("");
   const normalizedQuery = query.trim().toLowerCase();
   const visibleProducts = useMemo(
@@ -192,35 +220,57 @@ export function MobileNav({
               />
             </div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 20 }}>
+            {/* Stacked horizontal rows — every material visible at once. Tapping
+                a row opens its products inline, directly under that row (an
+                accordion), so the range appears in front of the person and
+                every other material stays visible above and below it. */}
+            <div style={{ borderTop: `1px solid ${theme.color.border}`, marginBottom: 8 }}>
               {visibleProducts.map((product) => {
                 const typesOpen = openTypesFor === product.slug;
+                const hasTypes = Boolean(product.types && product.types.length > 0);
+                const panelId = `mobile-nav-types-${product.slug}`;
                 return (
-                  <div key={product.slug} style={{ position: "relative" }}>
+                  <div
+                    key={product.slug}
+                    ref={(el) => {
+                      rowRefs.current[product.slug] = el;
+                    }}
+                    style={{ borderBottom: `1px solid ${theme.color.border}`, scrollMarginTop: 8 }}
+                  >
                     <button
                       type="button"
+                      aria-expanded={hasTypes ? typesOpen : undefined}
+                      aria-controls={hasTypes ? panelId : undefined}
                       onClick={() => {
-                        setOpen(false);
-                        start(`/materials/${product.slug}`, product.name);
+                        if (!hasTypes) {
+                          setOpen(false);
+                          start(`/materials/${product.slug}`, product.name);
+                          return;
+                        }
+                        setOpenTypesFor((current) => (current === product.slug ? null : product.slug));
                       }}
                       style={{
                         appearance: "none",
                         border: 0,
                         background: "transparent",
-                        padding: 0,
+                        padding: "8px 0",
                         width: "100%",
                         textAlign: "left",
                         cursor: "pointer",
-                        display: "block",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 16,
+                        color: theme.color.ink,
                       }}
                     >
-                      <div
+                      <span
                         style={{
-                          position: "relative",
-                          width: "100%",
-                          aspectRatio: "4/3",
+                          flex: "0 0 auto",
+                          width: "clamp(84px, 22vw, 132px)",
+                          aspectRatio: "3/2",
                           overflow: "hidden",
                           background: "#F6F4F1",
+                          display: "block",
                         }}
                       >
                         <img
@@ -231,139 +281,111 @@ export function MobileNav({
                           draggable={false}
                           style={{ display: "block", width: "100%", height: "100%", objectFit: "cover" }}
                         />
-                        <div
-                          aria-hidden="true"
+                      </span>
+                      <span style={{ flex: "1 1 auto", minWidth: 0 }}>
+                        <span
                           style={{
-                            position: "absolute",
-                            left: 0,
-                            right: 0,
-                            bottom: 0,
-                            padding: "20px 10px 10px",
-                            background: "linear-gradient(transparent, rgba(18,17,16,0.55))",
+                            display: "block",
+                            fontFamily: theme.font.serif,
+                            fontSize: 22,
+                            lineHeight: 1.15,
                           }}
                         >
-                          <span
-                            style={{
-                              fontFamily: theme.font.serif,
-                              fontSize: 17,
-                              color: "#FFFFFF",
-                            }}
-                          >
-                            {product.name}
+                          {product.name}
+                        </span>
+                        {PRODUCT_SUBTITLES[product.slug] && (
+                          <span style={{ display: "block", marginTop: 3, fontSize: 12, color: theme.color.muted }}>
+                            {PRODUCT_SUBTITLES[product.slug]}
                           </span>
-                        </div>
-                      </div>
-                    </button>
-
-                    {/* Reveals that material's types in the shared panel
-                        below the grid — a separate control from the tile
-                        above so it never triggers navigation. */}
-                    <button
-                      type="button"
-                      aria-label={`${product.name} types`}
-                      aria-expanded={typesOpen}
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        setOpenTypesFor((current) => (current === product.slug ? null : product.slug));
-                      }}
-                      style={{
-                        position: "absolute",
-                        top: 0,
-                        right: 0,
-                        width: "50%",
-                        height: "50%",
-                        appearance: "none",
-                        border: 0,
-                        background: "transparent",
-                        cursor: "pointer",
-                      }}
-                    >
-                      <span
+                        )}
+                      </span>
+                      <svg
                         aria-hidden="true"
-                        className="mobile-nav-type-chevron"
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
                         style={{
-                          position: "absolute",
-                          top: 8,
-                          right: 8,
-                          width: 26,
-                          height: 26,
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          borderRadius: "50%",
-                          background: "rgba(18,17,16,0.55)",
-                          transition: "background 150ms ease",
+                          flex: "0 0 auto",
+                          marginRight: 4,
+                          transform: typesOpen ? "rotate(90deg)" : "none",
+                          transition: "transform 200ms ease",
                         }}
                       >
-                        <svg
-                          width="11"
-                          height="7"
-                          viewBox="0 0 11 7"
-                          fill="none"
-                          style={{
-                            transform: typesOpen ? "rotate(180deg)" : "none",
-                            transition: "transform 200ms ease",
-                          }}
-                        >
-                          <path d="M1 1L5.5 5.5L10 1" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
-                      </span>
+                        <path d="M5 12h14M13 6l6 6-6 6" />
+                      </svg>
                     </button>
+
+                    {hasTypes && (
+                      <div
+                        id={panelId}
+                        role="region"
+                        aria-label={`${product.name} range of products`}
+                        aria-hidden={!typesOpen}
+                        style={{
+                          display: "grid",
+                          gridTemplateRows: typesOpen ? "1fr" : "0fr",
+                          transition: "grid-template-rows 260ms ease",
+                        }}
+                      >
+                        <div style={{ overflow: "hidden", minHeight: 0 }}>
+                          <div style={{ padding: "6px 0 18px" }}>
+                            <div
+                              style={{
+                                display: "grid",
+                                gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 200px), 1fr))",
+                                gap: 8,
+                              }}
+                            >
+                              {product.types!.map((t) => (
+                                <TransitionLink
+                                  key={t.slug}
+                                  href={`/products/${t.slug}-sample`}
+                                  title={t.name}
+                                  onClick={() => setOpen(false)}
+                                  className="type-pill"
+                                  tabIndex={typesOpen ? 0 : -1}
+                                  style={{
+                                    padding: "10px 14px",
+                                    border: `1px solid ${theme.color.border}`,
+                                    fontSize: 13,
+                                    lineHeight: 1.3,
+                                    color: theme.color.ink,
+                                    background: "#FFFFFF",
+                                  }}
+                                >
+                                  {t.name}
+                                </TransitionLink>
+                              ))}
+                            </div>
+                            <TransitionLink
+                              href={`/materials/${product.slug}`}
+                              title={product.name}
+                              onClick={() => setOpen(false)}
+                              tabIndex={typesOpen ? 0 : -1}
+                              style={{
+                                display: "inline-block",
+                                marginTop: 14,
+                                fontSize: 10,
+                                letterSpacing: "0.18em",
+                                textTransform: "uppercase",
+                                color: "#8C6A45",
+                              }}
+                            >
+                              View all {product.name} →
+                            </TransitionLink>
+                          </div>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 );
               })}
             </div>
-          </div>
-
-          {/* TYPES PANEL — shared across all cards, same shape as the desktop
-              dropdown's. Sits outside .product-rail so it's never clipped by
-              the rail's overflow mask. */}
-          <div
-            style={{
-              padding: "0 clamp(20px, 5vw, 40px)",
-              maxHeight: selectedProduct ? 320 : 0,
-              overflow: "hidden",
-              transition: "max-height 280ms ease",
-            }}
-          >
-            {selectedProduct && (
-              <div style={{ borderTop: `1px solid ${theme.color.border}`, padding: "18px 0 4px" }}>
-                <div
-                  style={{
-                    fontSize: 10,
-                    letterSpacing: "0.22em",
-                    textTransform: "uppercase",
-                    color: "#8C6A45",
-                    marginBottom: 14,
-                  }}
-                >
-                  {selectedProduct.name} — Range of Products
-                </div>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 10, paddingBottom: 14 }}>
-                  {selectedProduct.types && selectedProduct.types.length > 0 ? (
-                    selectedProduct.types.map((t) => (
-                      <TransitionLink
-                        key={t.slug}
-                        href={`/products/${t.slug}-sample`}
-                        title={t.name}
-                        onClick={() => setOpen(false)}
-                        className="type-pill"
-                        style={{
-                          padding: "9px 16px",
-                          border: `1px solid ${theme.color.border}`,
-                          fontSize: 12,
-                          color: theme.color.ink,
-                        }}
-                      >
-                        {t.name}
-                      </TransitionLink>
-                    ))
-                  ) : (
-                    <span style={{ fontSize: 12, color: "#A6A29B" }}>Range of products coming soon.</span>
-                  )}
-                </div>
-              </div>
-            )}
           </div>
         </div>
 

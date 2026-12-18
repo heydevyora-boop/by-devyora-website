@@ -19,6 +19,7 @@ import {
   type MaterialPageContent,
 } from "@/lib/material-pages";
 import { MATERIAL_SEO_KEYWORDS } from "@/lib/seo-keywords";
+import { withoutSampleSuffix } from "@/lib/product-types";
 import { MATERIAL_CONTENT } from "@/lib/material-content";
 import { GlobalSettingsRepository, withLivePhone } from "@/lib/repositories/global-settings.repository";
 import { JsonLd } from "@/components/site/json-ld";
@@ -1085,7 +1086,7 @@ export default async function MaterialDetailPage({ params }: PageProps) {
                   gap: 12,
                 }}
               >
-                <ImagePlaceholder label={p.name} />
+                <ImagePlaceholder label={withoutSampleSuffix(p.name)} />
 
                 <span
                   style={{
@@ -1093,7 +1094,7 @@ export default async function MaterialDetailPage({ params }: PageProps) {
                     fontSize: 20,
                   }}
                 >
-                  {p.name}
+                  {withoutSampleSuffix(p.name)}
                 </span>
 
                 {p.shortDescription && (
