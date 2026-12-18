@@ -6,7 +6,7 @@ import { theme, pagePadX } from "@/lib/theme";
 import { buildMetadata } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import { RequirementForm } from "@/components/site/requirement-form";
-import { SERVICE_CITIES, SERVICE_STATE_LIST, SERVICE_COUNTRIES, PREBUILD_CITY_SLUGS } from "@/lib/data/service-cities";
+import { findLocationBySlug, PREBUILD_CITY_SLUGS } from "@/lib/data/service-cities";
 import { MATERIAL_PAGE_CONTENT, SPECIAL_MATERIAL_NAMES, resolveMaterialHeroImage } from "@/lib/material-pages";
 
 type PageProps = {
@@ -95,10 +95,7 @@ async function resolve(
   applicationSlug: string,
   locationSlug: string
 ) {
-  const location =
-    SERVICE_CITIES.find((c) => c.slug === locationSlug) ??
-    SERVICE_STATE_LIST.find((s) => s.slug === locationSlug) ??
-    SERVICE_COUNTRIES.find((c) => c.slug === locationSlug);
+  const location = findLocationBySlug(locationSlug);
   if (!location) return null;
 
   const material = await findMaterialBySlugCached(materialSlug);

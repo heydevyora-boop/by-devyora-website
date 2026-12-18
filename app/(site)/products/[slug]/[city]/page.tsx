@@ -14,6 +14,7 @@ import {
   MobileEnquiryPencilButton,
 } from "@/components/site/option-three-mobile-extras";
 import { ReviewRepository } from "@/lib/repositories/review.repository";
+import { MATERIAL_NAV_ITEMS } from "@/lib/material-nav";
 import { MaterialRepository } from "@/lib/repositories/material.repository";
 import {
   ALL_PRODUCT_TYPE_SLUGS,
@@ -21,7 +22,7 @@ import {
   withoutSampleSuffix,
   PRODUCT_TYPE_IMAGES,
 } from "@/lib/product-types";
-import { SERVICE_CITIES, SERVICE_STATE_LIST, SERVICE_COUNTRIES, PREBUILD_CITY_SLUGS } from "@/lib/data/service-cities";
+import { findLocationBySlug, PREBUILD_CITY_SLUGS } from "@/lib/data/service-cities";
 
 type PageProps = { params: Promise<{ slug: string; city: string }> };
 
@@ -75,10 +76,7 @@ function findProductBySlugCached(slug: string) {
 }
 
 async function resolve(slug: string, locationSlug: string) {
-  const location =
-    SERVICE_CITIES.find((c) => c.slug === locationSlug) ??
-    SERVICE_STATE_LIST.find((s) => s.slug === locationSlug) ??
-    SERVICE_COUNTRIES.find((c) => c.slug === locationSlug);
+  const location = findLocationBySlug(locationSlug);
   if (!location) return null;
 
   const product = await findProductBySlugCached(slug);
@@ -104,7 +102,24 @@ async function resolve(slug: string, locationSlug: string) {
   }
 
   const fallback = findProductTypeBySlug(slug);
-  if (!fallback) return null;
+  if (!fallback) {
+    // A material-level placeholder (e.g. /products/wpc-sample/jodhpur) whose
+    // database row isn't there: still render it from the nav list so a URL
+    // Google already knows is never a 404.
+    const materialNav = slug.endsWith("-sample")
+      ? MATERIAL_NAV_ITEMS.find((item) => item.slug === slug.slice(0, -"-sample".length))
+      : undefined;
+    if (!materialNav) return null;
+    return {
+      entityName: materialNav.name,
+      location,
+      heroImage: { url: materialNav.image, alt: `${materialNav.name} — By Devyora` },
+      materialSlug: materialNav.slug,
+      materialName: materialNav.name,
+      typeSlug: null,
+      typeName: null,
+    };
+  }
   const fallbackMaterial = await MaterialRepository.findBySlug(fallback.materialSlug);
   return {
     entityName: fallback.type.name,

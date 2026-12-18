@@ -104,6 +104,32 @@ export const SERVICE_COUNTRIES: ServiceCity[] = COUNTRY_NAMES.map((name) => ({
 }));
 
 /**
+ * Locations that were published on earlier versions of the site, so Google
+ * already has URLs for them (e.g. /materials/grc/facades/dubai), but that are
+ * no longer part of the lists shown on the site. They are NOT listed in the
+ * coverage grids or the sitemaps — they only exist so those older URLs keep
+ * resolving with a normal page instead of a 404.
+ */
+export const LEGACY_LOCATIONS: ServiceCity[] = [
+  { name: "New Delhi", slug: "new-delhi" },
+  { name: "Noida", slug: "noida" },
+  { name: "Surat", slug: "surat" },
+  { name: "Nagpur", slug: "nagpur" },
+  { name: "Jabalpur", slug: "jabalpur" },
+  { name: "Dubai", slug: "dubai" },
+];
+
+/** Resolves a location slug from any level (city, state, country) or a legacy location. */
+export function findLocationBySlug(slug: string): ServiceCity | undefined {
+  return (
+    SERVICE_CITIES.find((c) => c.slug === slug) ??
+    SERVICE_STATE_LIST.find((s) => s.slug === slug) ??
+    SERVICE_COUNTRIES.find((c) => c.slug === slug) ??
+    LEGACY_LOCATIONS.find((l) => l.slug === slug)
+  );
+}
+
+/**
  * Every location slug this site has a landing page for — cities, states and
  * countries combined (the three lists never share a slug). Used wherever a
  * route needs the full cross-join of "every location" rather than one level
