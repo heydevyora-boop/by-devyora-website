@@ -6,6 +6,7 @@ import { theme, pagePadX } from "@/lib/theme";
 import { buildMetadata } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import { RequirementForm } from "@/components/site/requirement-form";
+import { CityCoverage } from "@/components/site/city-coverage";
 import { ProductHeroLanding, TESTIMONIAL_FALLBACK } from "@/components/site/product-hero-landing";
 import {
   OptionThreeMobileExtras,
@@ -237,6 +238,8 @@ export default async function ProductCityPage({ params }: PageProps) {
         description={`Share your drawing, reference image, dimensions or project requirement with By Devyora to discuss ${entityName} in ${location.name}.`}
         idPrefix={`${slug}-${locationSlug}`}
       />
+
+      <CityCoverage label={entityName} entityName={entityName} basePath={`/products/${slug}`} />
     </main>
   );
 }

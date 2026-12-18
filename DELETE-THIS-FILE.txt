@@ -1,0 +1,1 @@
+DELETE app/sitemap.ts

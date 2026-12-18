@@ -178,6 +178,23 @@ export function CityCoverage({
         ))}
       </div>
 
+      {/* Every location link not shown above, present in the page's HTML so
+          crawlers can discover all of them (the tabs/"show more" only reveal
+          them to people). Hidden from view; the grid above is unchanged. */}
+      <nav hidden aria-label={`${label} — all locations`}>
+        {Array.from(
+          new Map(
+            LEVELS.flatMap((l) => l.entries).map((entry) => [entry.slug, entry] as const)
+          ).values()
+        )
+          .filter((entry) => !visibleEntries.some((v) => v.slug === entry.slug))
+          .map((entry) => (
+            <a key={entry.slug} href={`${basePath}/${entry.slug}`}>
+              {entityName} in {entry.name}
+            </a>
+          ))}
+      </nav>
+
       {hasMore && (
         <div style={{ textAlign: "center", marginTop: "clamp(24px, 4vw, 36px)" }}>
           <button
